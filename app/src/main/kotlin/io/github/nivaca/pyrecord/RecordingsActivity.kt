@@ -17,8 +17,11 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.MediaPlayer
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.MediaStore
 import android.view.ActionMode
 import android.view.Menu
@@ -28,7 +31,9 @@ import android.view.ViewGroup
 import android.view.WindowInsets
 import android.widget.AbsListView
 import android.widget.ArrayAdapter
+import android.widget.Button
 import android.widget.ListView
+import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 
@@ -49,6 +54,16 @@ class RecordingsActivity : Activity() {
     private var items = listOf<Item>()
     // Lo que espera la confirmación de Android: las grabaciones y, si es un cambio de nombre, el nombre nuevo
     private var pending: Pair<List<Item>, String?>? = null
+
+    // El reproductor de abajo: lo que suena, y sus controles
+    private var player: MediaPlayer? = null
+    private var playing: Item? = null
+    private lateinit var playerBox: View
+    private lateinit var playerName: TextView
+    private lateinit var playButton: Button
+    private lateinit var playerBar: SeekBar
+    private lateinit var playerTime: TextView
+    private val handler = Handler(Looper.getMainLooper())
 
     private val comma: Boolean get() = resources.configuration.locales[0].language == "es"
 
@@ -72,7 +87,25 @@ class RecordingsActivity : Activity() {
         emptyText = findViewById(R.id.empty)
         listView.emptyView = emptyText
         // Un toque reproduce; un toque largo empieza la selección (y entonces un toque marca)
-        listView.setOnItemClickListener { _, _, position, _ -> Actions.play(this, items[position]) }
+        listView.setOnItemClickListener { _, _, position, _ -> play(items[position]) }
+        playerBox = findViewById(R.id.player)
+        playerName = findViewById(R.id.player_name)
+        playButton = findViewById(R.id.player_play)
+        playerBar = findViewById(R.id.player_bar)
+        playerTime = findViewById(R.id.player_time)
+        playButton.setOnClickListener {
+            val p = player ?: return@setOnClickListener
+            if (p.isPlaying) p.pause() else p.start()
+            showPlayer()
+        }
+        findViewById<Button>(R.id.player_close).setOnClickListener { closePlayer() }
+        playerBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(b: SeekBar, value: Int, fromUser: Boolean) {
+                if (fromUser) player?.seekTo(value)
+            }
+            override fun onStartTrackingTouch(b: SeekBar) {}
+            override fun onStopTrackingTouch(b: SeekBar) {}
+        })
         listView.choiceMode = ListView.CHOICE_MODE_MULTIPLE_MODAL
         listView.setMultiChoiceModeListener(selection)
         askRead()
@@ -117,6 +150,8 @@ class RecordingsActivity : Activity() {
 
     private fun show(found: List<Item>) {
         items = found
+        // (si lo que suena ya no está, porque se borró, el reproductor se cierra)
+        if (playing != null && found.none { it.uri == playing?.uri }) closePlayer()
         // (a row of its own: the system's highlight hid the text on some phones)
         listView.adapter = object : ArrayAdapter<Item>(this, R.layout.recording_row, android.R.id.text1, found) {
             override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
@@ -127,6 +162,60 @@ class RecordingsActivity : Activity() {
                 return v
             }
         }
+    }
+
+    // --- el reproductor de abajo
+
+    /** Plays ITEM in the bar at the bottom, in place of what played before. */
+    private fun play(item: Item) {
+        closePlayer()
+        val p = MediaPlayer()
+        try {
+            p.setDataSource(this, item.uri)
+            p.prepare()
+        } catch (e: Exception) {
+            p.release()
+            Toast.makeText(this, getString(R.string.cannot_play, e.message ?: e.javaClass.simpleName), Toast.LENGTH_LONG).show()
+            return
+        }
+        player = p
+        playing = item
+        playerName.text = item.name
+        playerBar.max = p.duration.coerceAtLeast(1)
+        p.setOnCompletionListener { showPlayer() }
+        p.start()
+        playerBox.visibility = View.VISIBLE
+        handler.post(ticker)
+    }
+
+    private fun closePlayer() {
+        handler.removeCallbacks(ticker)
+        player?.release()
+        player = null
+        playing = null
+        playerBox.visibility = View.GONE
+    }
+
+    // La posición y el tiempo, cinco veces por segundo
+    private val ticker = object : Runnable {
+        override fun run() {
+            showPlayer()
+            handler.postDelayed(this, 200)
+        }
+    }
+
+    private fun showPlayer() {
+        val p = player ?: return
+        playerBar.progress = p.currentPosition
+        playerTime.text = Names.duration(p.currentPosition / 1000L) + " / " + Names.duration(p.duration / 1000L)
+        playButton.text = if (p.isPlaying) "❚❚" else "▶"
+        playButton.contentDescription = getString(if (p.isPlaying) R.string.pause else R.string.play)
+    }
+
+    override fun onStop() {
+        // (fuera de la lista no sigue sonando)
+        closePlayer()
+        super.onStop()
     }
 
     /** The recordings selected now, in the order of the list. */
