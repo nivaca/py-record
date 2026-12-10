@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El fondo de una fila de la lista: azul suave si está seleccionada, para que el texto se siga leyendo -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_activated="true" android:drawable="@color/selected_row" />
+    <!-- (the list draws the touch ripple itself) -->
+    <item android:drawable="@android:color/transparent" />
+</selector>

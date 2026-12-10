@@ -1,4 +1,6 @@
 <resources>
     <!-- en el tema oscuro, un anillo más claro para que el disco se vea sobre el fondo -->
     <color name="stop_ring">#5b7fd6</color>
+    <!-- una grabación seleccionada, oscura bajo el texto claro -->
+    <color name="selected_row">#2b3b63</color>
 </resources>

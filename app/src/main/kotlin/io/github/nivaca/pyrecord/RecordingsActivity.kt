@@ -127,8 +127,8 @@ class RecordingsActivity : Activity() {
 
     private fun show(found: List<Item>) {
         items = found
-        // (the "activated" row shows which ones are selected)
-        listView.adapter = object : ArrayAdapter<Item>(this, android.R.layout.simple_list_item_activated_2, android.R.id.text1, found) {
+        // (a row of its own: the system's highlight hid the text on some phones)
+        listView.adapter = object : ArrayAdapter<Item>(this, R.layout.recording_row, android.R.id.text1, found) {
             override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
                 val v = super.getView(position, convertView, parent)
                 val item = found[position]
