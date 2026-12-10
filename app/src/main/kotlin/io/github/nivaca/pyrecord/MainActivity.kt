@@ -32,6 +32,7 @@ import android.provider.Settings as AndroidSettings
 import android.text.SpannableStringBuilder
 import android.text.style.ForegroundColorSpan
 import android.view.Choreographer
+import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.Menu
@@ -41,6 +42,7 @@ import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.ImageButton
+import android.widget.PopupMenu
 import android.widget.TextView
 import android.widget.Toast
 import java.util.Locale
@@ -134,7 +136,7 @@ class MainActivity : Activity() {
         }
         pauseButton.setOnClickListener { Engine.pause(this, !Engine.paused) }
         findViewById<Button>(R.id.recordings).setOnClickListener { openRecordings() }
-        formatText.setOnClickListener { openSettings() }
+        formatText.setOnClickListener { choosePreset() }
         inputText.setOnClickListener { openSettings() }
         showState()
         showSlow()
@@ -319,6 +321,27 @@ class MainActivity : Activity() {
         Dialogs.settings(this, s) { change(it) }
     }
 
+    /** The presets in a menu under the format line, with the full settings at the end. */
+    private fun choosePreset() {
+        if (Engine.recording) {
+            Toast.makeText(this, R.string.stop_first, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val popup = PopupMenu(this, formatText, Gravity.CENTER_HORIZONTAL)
+        Presets.ALL.forEachIndexed { i, p ->
+            popup.menu.add(1, i, i, Text.preset(this, p.key)).isChecked = p.key == s.preset
+        }
+        popup.menu.setGroupCheckable(1, true, true)
+        popup.menu.add(2, Presets.ALL.size, Presets.ALL.size, R.string.more_settings)
+        popup.setOnMenuItemClickListener { item ->
+            val p = Presets.ALL.getOrNull(item.itemId)
+            // un preajuste, ajustado a la entrada; o los ajustes completos
+            if (p != null) change(Inputs.fit(this, p.on(s))) else openSettings()
+            true
+        }
+        popup.show()
+    }
+
     private fun openRecordings() = startActivity(Intent(this, RecordingsActivity::class.java))
 
     // --- el menú
@@ -406,7 +429,8 @@ class MainActivity : Activity() {
         // Hidden, but keeping their place, when they only show while recording
         meters.visibility = if (recording || !s.metersOnlyRecording) View.VISIBLE else View.INVISIBLE
         if (!recording) timeText.text = clock(0)
-        formatText.text = Text.line(this, Engine.recorder?.settings ?: Inputs.fit(this, s))
+        // (con «▾»: un toque abre los preajustes; mientras graba no se cambian)
+        formatText.text = Text.line(this, Engine.recorder?.settings ?: Inputs.fit(this, s)) + if (recording) "" else "  ▾"
     }
 
     private val night: Boolean

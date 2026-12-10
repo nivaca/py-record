@@ -67,6 +67,7 @@
 
     <!-- The settings -->
     <string name="settings">Settings</string>
+    <string name="more_settings">Settings…</string>
     <string name="hold_to_stop">Hold the button to stop</string>
     <string name="rec_mark">● REC</string>
     <string name="paused_mark">❚❚ PAUSED</string>
