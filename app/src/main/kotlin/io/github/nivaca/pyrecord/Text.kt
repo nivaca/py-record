@@ -52,14 +52,18 @@ object Text {
     })
 
     /** What the preset KEY sets, for the help under its list. */
-    fun presetHelp(context: Context, key: String): String = context.getString(when (key) {
-        "hq_music" -> R.string.preset_hq_music_help
-        "hq_voice" -> R.string.preset_hq_voice_help
-        "music" -> R.string.preset_music_help
-        "voice" -> R.string.preset_voice_help
-        "lq_voice" -> R.string.preset_lq_voice_help
-        else -> R.string.preset_custom_help
-    })
+    fun presetHelp(context: Context, key: String): String {
+        val values = when (key) {
+            "hq_music" -> R.string.preset_hq_music_help
+            "hq_voice" -> R.string.preset_hq_voice_help
+            "music" -> R.string.preset_music_help
+            "voice" -> R.string.preset_voice_help
+            "lq_voice" -> R.string.preset_lq_voice_help
+            else -> return context.getString(R.string.preset_custom_help)
+        }
+        // los valores del preajuste, y qué pasa si se toca uno
+        return context.getString(values) + " " + context.getString(R.string.preset_change)
+    }
 
     /** "96 kHz · 24-bit · FLAC", for the notification. */
     fun short(context: Context, s: Settings): String =

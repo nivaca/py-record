@@ -81,8 +81,8 @@ object Dialogs {
         val presetKeys = listOf("") + Presets.ALL.map { it.key }
         val presetBox = spinner(col)
         presetBox.fill(presetKeys.map { Text.preset(activity, it) }, presetKeys.indexOf(s.preset))
+        // (una sola ayuda, que cambia con el preajuste)
         val presetHelp = help(col, "")
-        help(col, str(R.string.preset_help))
 
         // La entrada: automática, o una de las que hay ahora
         label(col, str(R.string.input))

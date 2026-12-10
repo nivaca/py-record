@@ -68,14 +68,14 @@
     <!-- The settings -->
     <string name="settings">Settings</string>
     <string name="preset">Preset</string>
-    <string name="preset_help">A preset fills in the values below, as near as the input allows. Changing one of them by hand makes it Custom.</string>
+    <string name="preset_change">Changing a value below makes it Custom.</string>
     <string name="preset_custom">Custom</string>
     <string name="preset_hq_music">HQ music</string>
     <string name="preset_hq_voice">HQ voice</string>
     <string name="preset_music">Normal music</string>
     <string name="preset_voice">Normal voice</string>
     <string name="preset_lq_voice">LQ voice</string>
-    <string name="preset_custom_help">The values chosen below.</string>
+    <string name="preset_custom_help">The values chosen below by hand. A preset fills them in, as near as the input allows.</string>
     <string name="preset_hq_music_help">FLAC, the highest sample rate of the input, 24-bit, stereo.</string>
     <string name="preset_hq_voice_help">FLAC, 48 kHz, 24-bit, mono.</string>
     <string name="preset_music_help">FLAC, 44.1 kHz, 16-bit, stereo: the quality of a CD.</string>
@@ -84,9 +84,9 @@
     <string name="input">Input</string>
     <string name="input_help">The phone\'s microphone, or one plugged in (USB, headset). Only its own sample rates and channels are offered.</string>
     <string name="format">File format</string>
-    <string name="format_wav">WAV (the samples as they are)</string>
-    <string name="format_flac">FLAC (lossless, about half the size)</string>
-    <string name="format_help">Both keep every sample exactly. FLAC packs them without losing anything; it takes 16 or 24 bits, not float.</string>
+    <string name="format_wav">WAV</string>
+    <string name="format_flac">FLAC (lossless)</string>
+    <string name="format_help">Both keep every sample exactly. WAV stores them as they are; FLAC packs them without losing anything, in about half the space, and takes 16 or 24 bits, not float.</string>
     <string name="sample_rate">Sample rate</string>
     <string name="rate_help_own">The rates this input says it takes. A higher one only helps if the input itself runs at it: py-record warns if Android has to convert.</string>
     <string name="rate_help_any">This input does not say which rates it takes; py-record warns if Android has to convert the one chosen.</string>

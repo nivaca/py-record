@@ -66,14 +66,14 @@
     <!-- Los ajustes -->
     <string name="settings">Ajustes</string>
     <string name="preset">Preajuste</string>
-    <string name="preset_help">Un preajuste pone los valores de abajo, tan cerca como lo permita la entrada. Cambiar uno de ellos a mano lo vuelve Personalizado.</string>
+    <string name="preset_change">Cambiar un valor de abajo lo vuelve Personalizado.</string>
     <string name="preset_custom">Personalizado</string>
     <string name="preset_hq_music">Música HQ</string>
     <string name="preset_hq_voice">Voz HQ</string>
     <string name="preset_music">Música normal</string>
     <string name="preset_voice">Voz normal</string>
     <string name="preset_lq_voice">Voz LQ</string>
-    <string name="preset_custom_help">Los valores elegidos abajo.</string>
+    <string name="preset_custom_help">Los valores elegidos abajo a mano. Un preajuste los pone, tan cerca como lo permita la entrada.</string>
     <string name="preset_hq_music_help">FLAC, la frecuencia más alta de la entrada, 24 bits, estéreo.</string>
     <string name="preset_hq_voice_help">FLAC, 48 kHz, 24 bits, mono.</string>
     <string name="preset_music_help">FLAC, 44,1 kHz, 16 bits, estéreo: la calidad de un CD.</string>
@@ -82,9 +82,9 @@
     <string name="input">Entrada</string>
     <string name="input_help">El micrófono del teléfono, o uno conectado (USB, auriculares). Solo se ofrecen sus propias frecuencias y canales.</string>
     <string name="format">Formato del archivo</string>
-    <string name="format_wav">WAV (las muestras tal cual)</string>
-    <string name="format_flac">FLAC (sin pérdida, cerca de la mitad de tamaño)</string>
-    <string name="format_help">Los dos guardan cada muestra exacta. FLAC las empaqueta sin perder nada; admite 16 o 24 bits, no coma flotante.</string>
+    <string name="format_wav">WAV</string>
+    <string name="format_flac">FLAC (sin pérdida)</string>
+    <string name="format_help">Los dos guardan cada muestra exacta. WAV las guarda tal cual; FLAC las empaqueta sin perder nada, en cerca de la mitad del espacio, y admite 16 o 24 bits, no coma flotante.</string>
     <string name="sample_rate">Frecuencia de muestreo</string>
     <string name="rate_help_own">Las frecuencias que esta entrada dice admitir. Una más alta solo sirve si la entrada misma va a ella: py-record avisa si Android tiene que convertir.</string>
     <string name="rate_help_any">Esta entrada no dice qué frecuencias admite; py-record avisa si Android tiene que convertir la elegida.</string>
