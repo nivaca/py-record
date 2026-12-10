@@ -1,4 +1,4 @@
 <resources>
-    <!-- el disco del botón de parar, en el tema oscuro -->
-    <color name="stop_fill">#2c3138</color>
+    <!-- en el tema oscuro, un anillo más claro para que el disco se vea sobre el fondo -->
+    <color name="stop_ring">#5b7fd6</color>
 </resources>

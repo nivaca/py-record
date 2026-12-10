@@ -1,9 +1,9 @@
-<!-- El botón mientras se graba: un disco neutro con un anillo rojo, para que no se confunda con el de grabar -->
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#40d32f2f">
+<!-- El botón mientras se graba: un disco azul oscuro, que no se confunde con el rojo de grabar -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#40FFFFFF">
     <item>
         <shape android:shape="oval">
             <solid android:color="@color/stop_fill" />
-            <stroke android:width="4dp" android:color="@color/record" />
+            <stroke android:width="3dp" android:color="@color/stop_ring" />
         </shape>
     </item>
 </ripple>
