@@ -213,12 +213,15 @@ everything, and the settings fall under two headings, Recording and App,
 with each help text behind an ⓘ, so that the dialog almost fits on one
 screen.
 
-Two small faults came up on the way. The first press of Space after the
+Three small faults came up on the way. The first press of Space after the
 screen was touched did nothing: in touch mode Android gives the window
 only the release of that key, not the press, so the app now acts on the
 release when it did not see the press. And a selected row in the list had
 the theme's accent behind it, on which the text could not be read; it
-has now a pale blue in the light theme and a dark one in the dark.
+has now a pale blue in the light theme and a dark one in the dark. The
+third: after a recording was deleted from outside the app, "Saved: …"
+still named it under the buttons; the line is now cleared when the window
+reads the folder again and that file is gone.
 
 
 6. Recording with the screen off
