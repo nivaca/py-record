@@ -67,6 +67,8 @@
 
     <!-- The settings -->
     <string name="settings">Settings</string>
+    <string name="rec_mark">● REC</string>
+    <string name="paused_mark">❚❚ PAUSED</string>
     <string name="preset">Preset</string>
     <string name="preset_change">Changing a value below makes it Custom.</string>
     <string name="preset_custom">Custom</string>

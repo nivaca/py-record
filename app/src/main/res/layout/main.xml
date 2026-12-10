@@ -21,6 +21,17 @@
         android:paddingEnd="16dp"
         android:paddingBottom="12dp">
 
+        <!-- (grabando o en pausa: la marca sobre el reloj) -->
+        <TextView
+            android:id="@+id/rec"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:letterSpacing="0.1"
+            android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium"
+            android:textStyle="bold"
+            android:visibility="invisible" />
+
         <!-- (cifras de ancho fijo, para que el reloj no baile) -->
         <TextView
             android:id="@+id/time"

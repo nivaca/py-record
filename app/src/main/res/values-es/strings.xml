@@ -65,6 +65,8 @@
 
     <!-- Los ajustes -->
     <string name="settings">Ajustes</string>
+    <string name="rec_mark">● GRABANDO</string>
+    <string name="paused_mark">❚❚ EN PAUSA</string>
     <string name="preset">Preajuste</string>
     <string name="preset_change">Cambiar un valor de abajo lo vuelve Personalizado.</string>
     <string name="preset_custom">Personalizado</string>

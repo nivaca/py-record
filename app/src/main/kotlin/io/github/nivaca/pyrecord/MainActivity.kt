@@ -56,6 +56,9 @@ class MainActivity : Activity() {
 
     private lateinit var prefs: SharedPreferences
     private lateinit var timeText: TextView
+    private lateinit var recText: TextView
+    // the clock's own colour, for when nothing records
+    private var timeColors: android.content.res.ColorStateList? = null
     private lateinit var sizeText: TextView
     private lateinit var meters: MeterView
     private lateinit var formatText: TextView
@@ -101,6 +104,8 @@ class MainActivity : Activity() {
             insets
         }
         timeText = findViewById(R.id.time)
+        recText = findViewById(R.id.rec)
+        timeColors = timeText.textColors
         sizeText = findViewById(R.id.size)
         meters = findViewById(R.id.meters)
         formatText = findViewById(R.id.format)
@@ -351,6 +356,20 @@ class MainActivity : Activity() {
         pauseButton.visibility = if (recording) View.VISIBLE else View.INVISIBLE
         pauseButton.text = getString(if (Engine.paused) R.string.resume else R.string.pause)
         timeText.alpha = if (recording) 1f else 0.4f
+        // Grabando: «● REC» y el reloj en rojo; en pausa, en ámbar; si no, el reloj con su color
+        val mark = when {
+            !recording -> 0
+            Engine.paused -> amber()
+            else -> red()
+        }
+        recText.visibility = if (recording) View.VISIBLE else View.INVISIBLE
+        if (recording) {
+            recText.text = getString(if (Engine.paused) R.string.paused_mark else R.string.rec_mark)
+            recText.setTextColor(mark)
+            timeText.setTextColor(mark)
+        } else {
+            timeColors?.let { timeText.setTextColor(it) }
+        }
         if (s.keepScreenOn && recording) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         Engine.message?.let {
@@ -363,6 +382,13 @@ class MainActivity : Activity() {
         if (!recording) timeText.text = clock(0)
         formatText.text = Text.line(this, Engine.recorder?.settings ?: Inputs.fit(this, s))
     }
+
+    private val night: Boolean
+        get() = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
+    // (más claros sobre fondo oscuro, más oscuros sobre claro, para que se lean)
+    private fun red() = if (night) Palette.RED else Palette.RECORD
+    private fun amber() = if (night) Palette.AMBER else android.graphics.Color.rgb(178, 106, 0)
 
     /** "0:00:00" for SECONDS. */
     private fun clock(seconds: Long) =
@@ -421,6 +447,9 @@ class MainActivity : Activity() {
             }
         }
         if (Engine.recording && r != null) timeText.text = clock(r.frames / r.pcm.rate)
+        // «● REC» late despacio (un ciclo cada 1,6 s); en pausa se queda quieto
+        recText.alpha = if (Engine.recording && !Engine.paused)
+            0.55f + 0.45f * kotlin.math.cos(now / 1e9 * Math.PI * 2 / 1.6).toFloat() else 1f
         // (lo lento, dos veces por segundo)
         if (now - lastSlow > 500_000_000L) {
             lastSlow = now

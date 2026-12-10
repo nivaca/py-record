@@ -32,6 +32,17 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
+                <!-- (grabando o en pausa) -->
+                <TextView
+                    android:id="@+id/rec"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:letterSpacing="0.1"
+                    android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium"
+                    android:textStyle="bold"
+                    android:visibility="invisible" />
+
                 <TextView
                     android:id="@+id/time"
                     android:layout_width="match_parent"
