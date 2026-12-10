@@ -311,16 +311,29 @@ class MainActivity : Activity() {
         return true
     }
 
+    // The key whose press was seen, waiting for its release
+    private var keyDown = 0
+
     // Con un teclado: el espacio graba o para, y la P pausa
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val code = event.keyCode
         if ((code == KeyEvent.KEYCODE_SPACE || code == KeyEvent.KEYCODE_P) && !event.isCtrlPressed && !event.isAltPressed) {
             if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
-                if (code == KeyEvent.KEYCODE_SPACE) toggle() else if (Engine.recording) Engine.pause(this, !Engine.paused)
+                keyDown = code
+                key(code)
+            } else if (event.action == KeyEvent.ACTION_UP) {
+                // Después de tocar la pantalla, Android se queda con la primera pulsación (para salir del modo
+                // táctil) y solo llega la suelta: entonces la tecla actúa al soltarla
+                if (keyDown != code) key(code)
+                keyDown = 0
             }
             return true
         }
         return super.dispatchKeyEvent(event)
+    }
+
+    private fun key(code: Int) {
+        if (code == KeyEvent.KEYCODE_SPACE) toggle() else if (Engine.recording) Engine.pause(this, !Engine.paused)
     }
 
     // --- la pantalla
