@@ -32,6 +32,7 @@ import android.provider.Settings as AndroidSettings
 import android.text.SpannableStringBuilder
 import android.text.style.ForegroundColorSpan
 import android.view.Choreographer
+import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
@@ -116,7 +117,21 @@ class MainActivity : Activity() {
         statusText = findViewById(R.id.status)
 
         meters.comma = comma
-        recordButton.setOnClickListener { toggle() }
+        // Grabar: un toque; parar: mantenerlo pulsado, para no cortar una toma por descuido
+        recordButton.setOnClickListener {
+            if (Engine.recording) {
+                recordButton.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                holdHint()
+            } else {
+                toggle()
+            }
+        }
+        recordButton.setOnLongClickListener {
+            if (!Engine.recording) return@setOnLongClickListener false
+            recordButton.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            toggle()
+            true
+        }
         pauseButton.setOnClickListener { Engine.pause(this, !Engine.paused) }
         findViewById<Button>(R.id.recordings).setOnClickListener { openRecordings() }
         formatText.setOnClickListener { openSettings() }
@@ -257,6 +272,17 @@ class MainActivity : Activity() {
         askNotifications()
     }
 
+    // El aviso «mantenga pulsado» va en la línea de abajo (un toast taparía el botón), y luego se va
+    private val hintGone = Runnable {
+        if (Engine.recording) statusText.text = getString(R.string.recording_into, Engine.output?.name ?: "")
+    }
+
+    private fun holdHint() {
+        statusText.text = getString(R.string.hold_to_stop)
+        handler.removeCallbacks(hintGone)
+        handler.postDelayed(hintGone, 2500)
+    }
+
     /** On Android 13 and later, the notification (with its Stop) needs a permission: asked for once, the first
      * time it records; without it, the recording goes on all the same. */
     private fun askNotifications() {
@@ -349,7 +375,7 @@ class MainActivity : Activity() {
         // grabando: disco azul con cuadrado blanco; si no, disco rojo con punto blanco
         recordButton.setImageResource(if (recording) R.drawable.ic_stop_button else R.drawable.ic_record)
         recordButton.setBackgroundResource(if (recording) R.drawable.bg_stop else R.drawable.bg_record)
-        recordButton.contentDescription = getString(if (recording) R.string.stop else R.string.record)
+        recordButton.contentDescription = getString(if (recording) R.string.hold_to_stop else R.string.record)
         recordButton.tooltipText = recordButton.contentDescription
         pauseButton.isEnabled = recording
         // Pausa solo existe mientras se graba (invisible, sin mover los otros botones)

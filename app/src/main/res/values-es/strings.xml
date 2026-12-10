@@ -65,6 +65,7 @@
 
     <!-- Los ajustes -->
     <string name="settings">Ajustes</string>
+    <string name="hold_to_stop">Mantenga pulsado el botón para parar</string>
     <string name="rec_mark">● GRABANDO</string>
     <string name="paused_mark">❚❚ EN PAUSA</string>
     <string name="preset">Preajuste</string>
