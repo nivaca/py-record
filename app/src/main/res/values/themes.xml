@@ -3,6 +3,8 @@
     <style name="Theme.PyRecord" parent="@android:style/Theme.DeviceDefault.DayNight">
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
+        <!-- la barra de la selección cubre la barra de la ventana, en vez de empujarla -->
+        <item name="android:windowActionModeOverlay">true</item>
     </style>
 
     <!-- Los botones de los lados (Pausa, Grabaciones) -->

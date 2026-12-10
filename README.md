@@ -55,6 +55,11 @@ What it does
 - FLAC, lossless, at 16 or 24 bits, about half the size of WAV. Its
   encoder is py-record's own, and the tests check that every file decodes
   back to the same samples, also with the reference `flac` program.
+- Five presets, all in FLAC: HQ music (the input's highest sample rate,
+  24-bit, stereo), HQ voice (48 kHz, 24-bit, mono), normal music (44.1 kHz,
+  16-bit, stereo), normal voice (32 kHz, 16-bit, mono) and LQ voice
+  (16 kHz, 16-bit, mono). Each is fitted to what the input takes; changing
+  a value by hand makes it Custom.
 - Only the sample rates and channels the chosen input says it takes are
   offered: a rate it does not run at would make Android convert the sound.
   The first time, it chooses the highest rate of the phone's microphone,
@@ -80,7 +85,8 @@ What it does
   written again every two seconds; if the phone or the app fails, the
   recording is mended and kept the next time the app opens.
 - A list of the recordings, with their length, size and format, to play,
-  rename, share and delete them.
+  rename, share and delete them; a long touch starts selecting several, to
+  share or delete them together.
 - With a keyboard, Space records and stops, and P pauses.
 - In English and Spanish, as the phone is set (or as chosen in Settings, on
   Android 13 and later). Portrait and landscape, light and dark.

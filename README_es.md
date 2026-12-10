@@ -60,6 +60,11 @@ Qué hace
   WAV. El codificador es de py-record, y las pruebas comprueban que cada
   archivo se decodifica en las mismas muestras, también con el programa
   `flac` de referencia.
+- Cinco preajustes, todos en FLAC: música HQ (la frecuencia más alta de
+  la entrada, 24 bits, estéreo), voz HQ (48 kHz, 24 bits, mono), música
+  normal (44,1 kHz, 16 bits, estéreo), voz normal (32 kHz, 16 bits, mono)
+  y voz LQ (16 kHz, 16 bits, mono). Cada uno se ajusta a lo que admite la
+  entrada; cambiar un valor a mano lo vuelve personalizado.
 - Solo se ofrecen las frecuencias y los canales que la entrada elegida
   dice admitir: una frecuencia a la que no va haría que Android convirtiera
   el sonido. La primera vez elige la frecuencia más alta del micrófono del
@@ -86,7 +91,9 @@ Qué hace
   cada dos segundos; si el teléfono o la app fallan, la grabación se
   arregla y se conserva la próxima vez que se abre la app.
 - Una lista de las grabaciones, con su duración, su tamaño y su formato,
-  para reproducirlas, cambiarles el nombre, compartirlas y borrarlas.
+  para reproducirlas, cambiarles el nombre, compartirlas y borrarlas; un
+  toque largo empieza a seleccionar varias, para compartirlas o borrarlas
+  juntas.
 - Con un teclado, el espacio graba y para, y la P pausa.
 - En inglés y en español, según el teléfono (o según se elija en Ajustes,
   en Android 13 y posteriores). En vertical y en horizontal, clara y

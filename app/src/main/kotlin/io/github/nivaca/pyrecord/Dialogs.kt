@@ -4,7 +4,9 @@
  * frecuencia, la profundidad, los canales), las licencias y el «Acerca de».
  *
  * Los ajustes solo ofrecen lo que la entrada elegida dice admitir; al
- * cambiar de entrada o de formato, las listas se rehacen. Una ayuda breve
+ * cambiar de entrada o de formato, las listas se rehacen. Arriba va el
+ * preajuste, que pone los demás valores; tocar uno a mano lo deja en
+ * «Personalizado». Una ayuda breve
  * va escrita debajo de cada control.
  */
 package io.github.nivaca.pyrecord
@@ -74,6 +76,14 @@ object Dialogs {
         fun str(id: Int) = activity.getString(id)
         val comma = activity.comma
 
+        // El preajuste: «Personalizado» (clave vacía) y los cinco
+        label(col, str(R.string.preset))
+        val presetKeys = listOf("") + Presets.ALL.map { it.key }
+        val presetBox = spinner(col)
+        presetBox.fill(presetKeys.map { Text.preset(activity, it) }, presetKeys.indexOf(s.preset))
+        val presetHelp = help(col, "")
+        help(col, str(R.string.preset_help))
+
         // La entrada: automática, o una de las que hay ahora
         label(col, str(R.string.input))
         val inputs = Inputs.list(activity)
@@ -128,17 +138,52 @@ object Dialogs {
             channelBox.fill(chans.map { Text.channels(activity, it) }, chans.indexOf(fitted.channels))
         }
 
+        fun preset(): Preset? = Presets.find(presetKeys.getOrElse(presetBox.selectedItemPosition) { "" })
+
         fun current(): Settings = wanted.copy(
             device = device(), format = format(),
             rate = rates.getOrElse(rateBox.selectedItemPosition) { wanted.rate },
             bits = depths.getOrElse(depthBox.selectedItemPosition) { wanted.bits },
-            channels = chans.getOrElse(channelBox.selectedItemPosition) { wanted.channels })
+            channels = chans.getOrElse(channelBox.selectedItemPosition) { wanted.channels },
+            preset = preset()?.key ?: "")
 
+        /** The preset's values for the input chosen now, in every list. */
+        fun applyPreset(p: Preset) {
+            wanted = p.on(wanted.copy(device = device()))
+            formatBox.setSelection(Settings.FORMATS.indexOf(p.format))
+            refill()
+        }
+
+        /** Back to Custom, if the values no longer are the preset's. */
+        fun checkPreset() {
+            val p = preset() ?: return
+            val now = current()
+            if (!p.matches(now, Inputs.fit(activity, p.on(now)))) presetBox.setSelection(0)
+        }
+
+        fun showPresetHelp() { presetHelp.text = Text.presetHelp(activity, preset()?.key ?: "") }
+
+        // (un preajuste que ya no coincide con lo guardado se muestra como Personalizado)
+        Presets.find(s.preset)?.let { p -> if (!p.matches(s, Inputs.fit(activity, p.on(s)))) presetBox.setSelection(0) }
+        showPresetHelp()
         refill()
         // Al cambiar de entrada o de formato, lo elegido se recuerda y las listas se rehacen
         var ready = false
-        inputBox.onPick { if (ready) { wanted = current(); refill() } }
-        formatBox.onPick { if (ready) { wanted = current(); refill() } }
+        presetBox.onPick {
+            showPresetHelp()
+            if (ready) preset()?.let { applyPreset(it) }
+        }
+        inputBox.onPick {
+            if (ready) {
+                // con un preajuste, sus valores se ajustan a la entrada nueva
+                val p = preset()
+                if (p != null) applyPreset(p) else { wanted = current(); refill() }
+            }
+        }
+        formatBox.onPick { if (ready) { wanted = current(); refill(); checkPreset() } }
+        rateBox.onPick { if (ready) checkPreset() }
+        depthBox.onPick { if (ready) checkPreset() }
+        channelBox.onPick { if (ready) checkPreset() }
         inputBox.post { ready = true }
 
         val screen = CheckBox(activity).apply {

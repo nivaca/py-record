@@ -16,7 +16,9 @@ The first version.
 - Level meters with peak hold and a clip warning, and what Android really
   does with the sound (its own format, a sample rate converted, effects,
   two channels that are really one microphone).
+- Five presets (HQ music, HQ voice, normal music, normal voice, LQ voice),
+  fitted to what the input takes.
 - Pause, and recording with the screen off, with a notification.
 - The files in Music/py-record, mended after a crash; a list to play,
-  rename, share and delete them.
+  rename, share and delete them, one or several at a time.
 - In English and Spanish; portrait and landscape, light and dark.

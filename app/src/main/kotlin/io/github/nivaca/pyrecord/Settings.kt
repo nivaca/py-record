@@ -2,7 +2,8 @@
 /*
  * La configuración de py-record: el formato del archivo (WAV o FLAC), la
  * frecuencia de muestreo, la profundidad, los canales, la entrada elegida y
- * si la pantalla se queda encendida mientras graba.
+ * si la pantalla se queda encendida mientras graba. Si los valores vienen
+ * de un preajuste (Presets.kt), su clave se guarda también, para mostrarla.
  *
  * Se guarda en las preferencias de la app como JSON (Store.kt). Al leerla,
  * un valor que falte o no sirva vuelve al de fábrica, sin error. Qué
@@ -18,11 +19,14 @@ data class Settings(
     // "" is the automatic choice; otherwise Inputs.key() of the chosen input
     val device: String = "",
     val keepScreenOn: Boolean = true,
+    // the preset the values came from ("" when chosen by hand)
+    val preset: String = "",
 ) {
     companion object {
         val FORMATS = listOf("wav", "flac")
         // Las frecuencias que se ofrecen, si la entrada las admite
-        val RATES = listOf(44100, 48000, 88200, 96000, 176400, 192000)
+        // (las bajas, para la voz; muchas entradas no las admiten y no se ofrecen)
+        val RATES = listOf(16000, 22050, 32000, 44100, 48000, 88200, 96000, 176400, 192000)
         // 16-bit and 24-bit integers, and 32-bit float (WAV only)
         val DEPTHS = listOf("16", "24", "32f")
         val CHANNELS = listOf(1, 2)
@@ -42,6 +46,7 @@ data class Settings(
             channels = if (channels in CHANNELS) channels else good.channels,
             device = device,
             keepScreenOn = keepScreenOn,
+            preset = if (Presets.find(preset) != null) preset else "",
         )
     }
 

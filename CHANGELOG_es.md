@@ -18,7 +18,10 @@ La primera versión.
 - Medidores de nivel con marca del pico y aviso de saturación, y lo que
   Android hace de verdad con el sonido (su propio formato, una frecuencia
   convertida, efectos, dos canales que son en realidad un solo micrófono).
+- Cinco preajustes (música HQ, voz HQ, música normal, voz normal, voz LQ),
+  ajustados a lo que admite la entrada.
 - Pausa, y grabación con la pantalla apagada, con una notificación.
 - Los archivos en Música/py-record, arreglados después de una caída; una
-  lista para reproducirlos, cambiarles el nombre, compartirlos y borrarlos.
+  lista para reproducirlos, cambiarles el nombre, compartirlos y borrarlos,
+  de uno en uno o varios a la vez.
 - En inglés y en español; en vertical y en horizontal, clara y oscura.

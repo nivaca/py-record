@@ -6,6 +6,7 @@
 package io.github.nivaca.pyrecord
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.LocalDateTime
@@ -56,5 +57,23 @@ class StoreTest {
         val tags = Names.tags("x", t, Pcm(48000, "24", 2), "", "1.0")
         assertEquals("48000 Hz, 24-bit, stereo; no effects, no gain, no compression", tags["comment"])
         assertEquals(listOf("INAM", "ICRD", "ISFT", "ICMT"), Names.info(tags).map { it.first })
+    }
+
+    // Los preajustes: se guardan, uno desconocido se olvida, y sus valores
+    @Test fun presets() {
+        val s = Presets.find("lq_voice")!!.on(Settings())
+        assertEquals(s, Store.fromJson(Store.toJson(s).toString()))
+        assertEquals("", Store.fromJson("""{"preset": "karaoke"}""").preset)
+        assertEquals(listOf("hq_music", "hq_voice", "music", "voice", "lq_voice"), Presets.ALL.map { it.key })
+        for (p in Presets.ALL) {
+            val v = p.on(Settings(format = "wav", preset = ""))
+            // all lossless FLAC, at a rate and depth the settings know
+            assertEquals("flac", v.format)
+            assertEquals(v, v.validated())
+            assertTrue(p.matches(v, v))
+        }
+        assertEquals(16000, Presets.find("lq_voice")!!.rate)
+        assertEquals(1, Presets.find("hq_voice")!!.channels)
+        assertEquals(2, Presets.find("music")!!.channels)
     }
 }

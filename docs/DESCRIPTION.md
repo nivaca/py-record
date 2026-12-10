@@ -173,6 +173,23 @@ That showed that the box should say the true peak even under the floor of
 the bars, and it does now. In landscape the meters had no room under the
 texts, so the window has a second layout with two columns.
 
+On the phone, the stop button turned out too much like the record button:
+both were a red disk, one with a white dot and one with a white square,
+and at a glance they were the same. While recording, the button is now a
+dark blue disk with a white square.
+
+Choosing the sample rate, the depth and the channels one by one is a lot
+to ask before each recording, so the settings begin with five presets, all
+in FLAC: HQ music (the input's highest rate, 24-bit, stereo), HQ voice
+(48 kHz, 24-bit, mono), normal music (44.1 kHz, 16-bit, stereo, the
+quality of a CD), normal voice (32 kHz, 16-bit, mono) and LQ voice
+(16 kHz, 16-bit, mono). A preset is fitted to the input like any other
+choice, so on a microphone that stops at 48 kHz HQ music records at 48 kHz;
+changing one of its values by hand turns it into Custom. The main window
+shows the preset's name before the format. For the voice presets the
+settings now know three lower rates, 16, 22.05 and 32 kHz, offered only
+where the input takes them.
+
 
 6. Recording with the screen off
 --------------------------------
@@ -210,7 +227,13 @@ tested it as sound.
 
 The list of recordings reads the length and format of each file from its
 own header, rather than wait for the system's media scanner. A touch plays
-it, and a long touch offers to rename, share or delete it. Files made
+it. A long touch starts a selection, as in other Android lists: then each
+touch adds or removes a recording, and the bar at the top shares or
+deletes all of them at once (with a single confirmation from Android for
+those the app no longer owns), selects them all, or renames the one
+chosen. The chooser of the sharing first showed a number instead of the
+first file's name; the files now go with it as clip data, so that it can
+read their names. Files made
 before the app was installed again are no longer the app's own: listing
 them needs the permission to read audio, asked once, and changing them
 needs Android's own confirmation, which the app asks for.
@@ -232,7 +255,7 @@ signing key of the APK is new, made for this app.
 Testing
 -------
 
-There are 37 tests in Kotlin, run on the JVM, and 20 in Python. Those of
+There are 38 tests in Kotlin, run on the JVM, and 20 in Python. Those of
 the WAV files check the header of each format, the samples written byte
 for byte, the pad byte after odd data, the INFO chunk, the passage to RF64
 (with a lowered limit, to avoid writing 4 GB), and the mending of a file
@@ -245,7 +268,7 @@ so far; and that a file cut at four places is mended to its last whole
 frame. Others check the meters (the peak of each channel, two channels told
 apart by one step, the clip exactly
 at full scale and not before, 24-bit signs, decibels), the settings and
-their JSON, the names and tags, that every text has its Spanish with the
+their JSON, the presets, the names and tags, that every text has its Spanish with the
 same parts to fill in, and that the licences of the app and of the
 documents agree. The tests in Python check the release tools
 (`tools/zenodo.py`).
@@ -259,10 +282,12 @@ byte of every sample at zero, from a 16-bit input; FLAC recordings tested
 by `flac` with their MD5; Pause, Resume and Stop from the notification;
 the app killed while recording and the file recovered; and the list, with
 playing, renaming and deleting. The emulator has no unprocessed source and
-no real microphone: how py-record sounds with a real phone, a USB
-interface and music was left for a trial on a phone.
+no real microphone, so the app was then tried on a phone, a Moto g55 with
+Android 16. Android's own report of the recording showed no effect at all
+and no conversion of the sample rate; the microphone gives 16 bits, and
+its two channels are one (stage 4). A USB interface is still to be tried.
 
 Without the texts of `LICENSES/`, the documentation and Gradle's wrapper,
-py-record has 62 files of its own (code, layouts, texts, build files, the
-store texts, tests and tools) with about 7,100 lines: 3,220 of Kotlin in
-the app, 810 in its tests and 2,090 in the tools.
+py-record has 67 files of its own (code, layouts, texts, build files, the
+store texts, tests and tools) with about 7,400 lines: 3,450 of Kotlin in
+the app, 850 in its tests and 2,090 in the tools.

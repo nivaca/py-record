@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /*
  * La lista de grabaciones de Música/py-record, la más nueva arriba, cada una
- * con su fecha, su duración, su tamaño y su formato. Un toque la reproduce;
- * un toque largo ofrece reproducir, cambiar el nombre, compartir y borrar.
+ * con su fecha, su duración, su tamaño y su formato. Un toque la reproduce.
+ * Un toque largo empieza a seleccionar: los toques siguientes marcan o
+ * desmarcan, y la barra ofrece compartir, borrar, seleccionar todo y, con
+ * una sola marcada, cambiar el nombre.
  *
  * Las grabaciones de antes de reinstalar la app solo se ven con el permiso
  * de leer audio (se pide una vez); cambiarles el nombre o borrarlas pide que
@@ -13,6 +15,7 @@ package io.github.nivaca.pyrecord
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.ClipData
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.MediaPlayer
@@ -23,10 +26,13 @@ import android.os.Looper
 import android.provider.MediaStore
 import android.text.InputType
 import android.text.format.DateUtils
+import android.view.ActionMode
+import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
+import android.widget.AbsListView
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
@@ -41,13 +47,18 @@ class RecordingsActivity : Activity() {
         private const val ASK_READ = 1
         private const val CONFIRM_DELETE = 10
         private const val CONFIRM_RENAME = 11
+        // the buttons of the selection bar
+        private const val MENU_RENAME = 1
+        private const val MENU_SHARE = 2
+        private const val MENU_DELETE = 3
+        private const val MENU_ALL = 4
     }
 
     private lateinit var listView: ListView
     private lateinit var emptyText: TextView
     private var items = listOf<Item>()
-    // Lo que espera la confirmación de Android: la grabación y, si es un cambio de nombre, el nombre nuevo
-    private var pending: Pair<Item, String?>? = null
+    // Lo que espera la confirmación de Android: las grabaciones y, si es un cambio de nombre, el nombre nuevo
+    private var pending: Pair<List<Item>, String?>? = null
 
     private val comma: Boolean get() = resources.configuration.locales[0].language == "es"
 
@@ -70,8 +81,10 @@ class RecordingsActivity : Activity() {
         listView = findViewById(R.id.list)
         emptyText = findViewById(R.id.empty)
         listView.emptyView = emptyText
+        // Un toque reproduce; un toque largo empieza la selección (y entonces un toque marca)
         listView.setOnItemClickListener { _, _, position, _ -> play(items[position]) }
-        listView.setOnItemLongClickListener { _, _, position, _ -> actions(items[position]); true }
+        listView.choiceMode = ListView.CHOICE_MODE_MULTIPLE_MODAL
+        listView.setMultiChoiceModeListener(selection)
         askRead()
     }
 
@@ -114,7 +127,8 @@ class RecordingsActivity : Activity() {
 
     private fun show(found: List<Item>) {
         items = found
-        listView.adapter = object : ArrayAdapter<Item>(this, android.R.layout.simple_list_item_2, android.R.id.text1, found) {
+        // (the "activated" row shows which ones are selected)
+        listView.adapter = object : ArrayAdapter<Item>(this, android.R.layout.simple_list_item_activated_2, android.R.id.text1, found) {
             override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
                 val v = super.getView(position, convertView, parent)
                 val item = found[position]
@@ -135,17 +149,52 @@ class RecordingsActivity : Activity() {
         return parts.joinToString(" · ")
     }
 
-    private fun actions(item: Item) {
-        val labels = arrayOf(getString(R.string.play), getString(R.string.rename), getString(R.string.share),
-            getString(R.string.delete))
-        AlertDialog.Builder(this).setTitle(item.name).setItems(labels) { _, which ->
-            when (which) {
-                0 -> play(item)
-                1 -> askName(item)
-                2 -> share(item)
-                3 -> askDelete(item)
+    /** The recordings selected now, in the order of the list. */
+    private fun checked(): List<Item> {
+        val c = listView.checkedItemPositions ?: return emptyList()
+        return items.indices.filter { c[it] }.map { items[it] }
+    }
+
+    // La barra de la selección: cuántas hay, y qué se puede hacer con ellas
+    private val selection = object : AbsListView.MultiChoiceModeListener {
+        override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
+            fun add(id: Int, title: Int) =
+                menu.add(Menu.NONE, id, Menu.NONE, title).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+            add(MENU_SHARE, R.string.share)
+            add(MENU_DELETE, R.string.delete)
+            add(MENU_RENAME, R.string.rename)
+            add(MENU_ALL, R.string.select_all)
+            return true
+        }
+
+        override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean {
+            // cambiar el nombre, solo de una
+            menu.findItem(MENU_RENAME)?.isVisible = listView.checkedItemCount == 1
+            return true
+        }
+
+        override fun onItemCheckedStateChanged(mode: ActionMode, position: Int, id: Long, checked: Boolean) {
+            mode.title = getString(R.string.selected, listView.checkedItemCount)
+            mode.invalidate()
+        }
+
+        override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
+            val chosen = checked()
+            when (item.itemId) {
+                MENU_ALL -> {
+                    for (i in items.indices) listView.setItemChecked(i, true)
+                    return true
+                }
+                MENU_RENAME -> chosen.firstOrNull()?.let { askName(it) }
+                MENU_SHARE -> share(chosen)
+                MENU_DELETE -> askDelete(chosen)
+                else -> return false
             }
-        }.show()
+            mode.finish()
+            return true
+        }
+
+        override fun onDestroyActionMode(mode: ActionMode) {}
     }
 
     // --- reproducir
@@ -208,13 +257,22 @@ class RecordingsActivity : Activity() {
 
     // --- compartir, cambiar el nombre, borrar
 
-    private fun share(item: Item) {
-        val send = Intent(Intent.ACTION_SEND).apply {
-            type = item.mime.ifEmpty { "audio/*" }
-            putExtra(Intent.EXTRA_STREAM, item.uri)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    private fun share(chosen: List<Item>) {
+        if (chosen.isEmpty()) return
+        val send = if (chosen.size == 1) Intent(Intent.ACTION_SEND).apply {
+            type = chosen[0].mime.ifEmpty { "audio/*" }
+            putExtra(Intent.EXTRA_STREAM, chosen[0].uri)
+        } else Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+            // un solo tipo si todas son del mismo formato; si no, audio en general
+            type = chosen.map { it.mime }.distinct().singleOrNull()?.ifEmpty { null } ?: "audio/*"
+            putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(chosen.map { it.uri }))
         }
-        startActivity(Intent.createChooser(send, item.name))
+        // Los archivos también como ClipData: así el selector puede leer sus nombres, no solo su número
+        val clip = ClipData(chosen[0].name, arrayOf(send.type), ClipData.Item(chosen[0].uri))
+        for (item in chosen.drop(1)) clip.addItem(ClipData.Item(item.uri))
+        send.clipData = clip
+        send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        startActivity(Intent.createChooser(send, if (chosen.size == 1) chosen[0].name else getString(R.string.selected, chosen.size)))
     }
 
     private fun extension(item: Item) = "." + item.name.substringAfterLast('.', "wav")
@@ -245,58 +303,72 @@ class RecordingsActivity : Activity() {
             Library.rename(this, item, name)
             load()
         } catch (e: SecurityException) {
-            confirm(item, name, e)
+            confirm(listOf(item), name, e)
         } catch (e: Exception) {
             Toast.makeText(this, e.message ?: e.javaClass.simpleName, Toast.LENGTH_LONG).show()
         }
     }
 
-    private fun askDelete(item: Item) {
-        AlertDialog.Builder(this).setTitle(R.string.delete).setMessage(getString(R.string.delete_confirm, item.name))
-            .setPositiveButton(R.string.delete) { _, _ -> delete(item) }
+    private fun askDelete(chosen: List<Item>) {
+        if (chosen.isEmpty()) return
+        val message = if (chosen.size == 1) getString(R.string.delete_confirm, chosen[0].name)
+        else getString(R.string.delete_confirm_many, chosen.size)
+        AlertDialog.Builder(this).setTitle(R.string.delete).setMessage(message)
+            .setPositiveButton(R.string.delete) { _, _ -> delete(chosen) }
             .setNegativeButton(android.R.string.cancel, null).show()
     }
 
-    private fun delete(item: Item) {
-        try {
-            Library.delete(this, item)
-            load()
-        } catch (e: SecurityException) {
-            confirm(item, null, e)
-        } catch (e: Exception) {
-            Toast.makeText(this, e.message ?: e.javaClass.simpleName, Toast.LENGTH_LONG).show()
+    /** Deletes what it can; those this app no longer owns go together to Android's confirmation. */
+    private fun delete(chosen: List<Item>) {
+        val refused = mutableListOf<Item>()
+        var refusal: SecurityException? = null
+        for (item in chosen) {
+            try {
+                Library.delete(this, item)
+            } catch (e: SecurityException) {
+                refused += item
+                refusal = e
+            } catch (e: Exception) {
+                Toast.makeText(this, e.message ?: e.javaClass.simpleName, Toast.LENGTH_LONG).show()
+            }
         }
+        load()
+        refusal?.let { confirm(refused, null, it) }
     }
 
     /** Android's own dialog to confirm a change to a recording this app no longer owns (made before it was
      * installed again); the change is made once confirmed. */
-    private fun confirm(item: Item, name: String?, e: SecurityException) {
+    private fun confirm(chosen: List<Item>, name: String?, e: SecurityException) {
+        val uris = chosen.map { it.uri }
         val sender = when {
+            // (Android 11 y posteriores: un solo diálogo para todas)
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ->
-                (if (name == null) MediaStore.createDeleteRequest(contentResolver, listOf(item.uri))
-                else MediaStore.createWriteRequest(contentResolver, listOf(item.uri))).intentSender
+                (if (name == null) MediaStore.createDeleteRequest(contentResolver, uris)
+                else MediaStore.createWriteRequest(contentResolver, uris)).intentSender
             e is android.app.RecoverableSecurityException -> e.userAction.actionIntent.intentSender
             else -> {
                 Toast.makeText(this, e.message ?: e.javaClass.simpleName, Toast.LENGTH_LONG).show()
                 return
             }
         }
-        pending = item to name
+        pending = chosen to name
         startIntentSenderForResult(sender, if (name == null) CONFIRM_DELETE else CONFIRM_RENAME, null, 0, 0, 0)
     }
 
     @Deprecated("Activity's own")
     override fun onActivityResult(code: Int, result: Int, data: Intent?) {
         super.onActivityResult(code, result, data)
-        val (item, name) = pending ?: return
+        val (chosen, name) = pending ?: return
         pending = null
         if (result != RESULT_OK) return
         // En Android 11 y posteriores, borrar ya está hecho; cambiar el nombre (y borrar en el 10) se hace ahora
-        try {
-            if (name != null) Library.rename(this, item, name)
-            else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) Library.delete(this, item)
-        } catch (e: Exception) {
-            Toast.makeText(this, e.message ?: e.javaClass.simpleName, Toast.LENGTH_LONG).show()
+        for (item in chosen) {
+            try {
+                if (name != null) Library.rename(this, item, name)
+                else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) Library.delete(this, item)
+            } catch (e: Exception) {
+                Toast.makeText(this, e.message ?: e.javaClass.simpleName, Toast.LENGTH_LONG).show()
+            }
         }
         load()
     }

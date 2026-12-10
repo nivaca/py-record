@@ -17,6 +17,7 @@ object Store {
         put("channels", s.channels)
         put("device", s.device)
         put("keep_screen_on", s.keepScreenOn)
+        put("preset", s.preset)
     }
 
     /** The settings in TEXT, each value that is missing or wrong at its default. */
@@ -33,7 +34,7 @@ object Store {
         return Settings(
             format = str("format", d.format), rate = int("rate", d.rate), bits = str("bits", d.bits),
             channels = int("channels", d.channels), device = str("device", d.device),
-            keepScreenOn = bool("keep_screen_on", d.keepScreenOn),
+            keepScreenOn = bool("keep_screen_on", d.keepScreenOn), preset = str("preset", d.preset),
         ).validated()
     }
 }

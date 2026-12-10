@@ -38,7 +38,28 @@ object Text {
 
     /** "96 kHz · 24-bit · stereo · FLAC", the line under the meters. */
     fun line(context: Context, s: Settings): String =
-        format(context, s.rate, s.bits, s.channels, comma(context)) + " · " + s.format.uppercase()
+        (if (s.preset.isNotEmpty()) preset(context, s.preset) + " · " else "") +
+            format(context, s.rate, s.bits, s.channels, comma(context)) + " · " + s.format.uppercase()
+
+    /** The name of the preset KEY ("" for none: "Custom"). */
+    fun preset(context: Context, key: String): String = context.getString(when (key) {
+        "hq_music" -> R.string.preset_hq_music
+        "hq_voice" -> R.string.preset_hq_voice
+        "music" -> R.string.preset_music
+        "voice" -> R.string.preset_voice
+        "lq_voice" -> R.string.preset_lq_voice
+        else -> R.string.preset_custom
+    })
+
+    /** What the preset KEY sets, for the help under its list. */
+    fun presetHelp(context: Context, key: String): String = context.getString(when (key) {
+        "hq_music" -> R.string.preset_hq_music_help
+        "hq_voice" -> R.string.preset_hq_voice_help
+        "music" -> R.string.preset_music_help
+        "voice" -> R.string.preset_voice_help
+        "lq_voice" -> R.string.preset_lq_voice_help
+        else -> R.string.preset_custom_help
+    })
 
     /** "96 kHz · 24-bit · FLAC", for the notification. */
     fun short(context: Context, s: Settings): String =

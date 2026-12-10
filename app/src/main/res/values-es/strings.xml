@@ -65,6 +65,20 @@
 
     <!-- Los ajustes -->
     <string name="settings">Ajustes</string>
+    <string name="preset">Preajuste</string>
+    <string name="preset_help">Un preajuste pone los valores de abajo, tan cerca como lo permita la entrada. Cambiar uno de ellos a mano lo vuelve Personalizado.</string>
+    <string name="preset_custom">Personalizado</string>
+    <string name="preset_hq_music">Música HQ</string>
+    <string name="preset_hq_voice">Voz HQ</string>
+    <string name="preset_music">Música normal</string>
+    <string name="preset_voice">Voz normal</string>
+    <string name="preset_lq_voice">Voz LQ</string>
+    <string name="preset_custom_help">Los valores elegidos abajo.</string>
+    <string name="preset_hq_music_help">FLAC, la frecuencia más alta de la entrada, 24 bits, estéreo.</string>
+    <string name="preset_hq_voice_help">FLAC, 48 kHz, 24 bits, mono.</string>
+    <string name="preset_music_help">FLAC, 44,1 kHz, 16 bits, estéreo: la calidad de un CD.</string>
+    <string name="preset_voice_help">FLAC, 32 kHz, 16 bits, mono.</string>
+    <string name="preset_lq_voice_help">FLAC, 16 kHz, 16 bits, mono: los archivos más pequeños, solo para la voz.</string>
     <string name="input">Entrada</string>
     <string name="input_help">El micrófono del teléfono, o uno conectado (USB, auriculares). Solo se ofrecen sus propias frecuencias y canales.</string>
     <string name="format">Formato del archivo</string>
@@ -92,6 +106,9 @@
     <string name="share">Compartir</string>
     <string name="delete">Borrar</string>
     <string name="delete_confirm">¿Borrar %1$s? No se puede deshacer.</string>
+    <string name="delete_confirm_many">¿Borrar %1$d grabaciones? No se puede deshacer.</string>
+    <string name="select_all">Seleccionar todo</string>
+    <string name="selected">%1$d seleccionadas</string>
     <string name="close">Cerrar</string>
     <string name="cannot_play">No se puede reproducir: %1$s</string>
 
