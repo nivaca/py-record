@@ -20,6 +20,8 @@ object Engine {
         private set
     /** What the window should say once, after a recording stops (a string), or null. */
     @Volatile var message: String? = null
+    // the name of the file the last "Saved:" names, while its line is shown
+    @Volatile var savedName: String? = null
     // The window, to be told when the recording starts or stops elsewhere (the notification, an error)
     var listener: (() -> Unit)? = null
 
@@ -100,6 +102,7 @@ object Engine {
         } else {
             Library.publish(app, out.uri)
             val saved = app.getString(R.string.saved, out.name)
+            savedName = out.name
             message = if (err != null) "$err\n$saved" else saved
         }
         app.stopService(Intent(app, RecordService::class.java))

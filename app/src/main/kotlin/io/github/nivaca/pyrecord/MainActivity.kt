@@ -207,6 +207,12 @@ class MainActivity : Activity() {
             runOnUiThread {
                 latest = item
                 latestLoaded = true
+                // «Guardada: …» de un archivo que ya no es el último (borrado o renombrado): fuera
+                val saved = Engine.savedName
+                if (saved != null && !Engine.recording && item?.name != saved) {
+                    if (statusText.text.toString() == getString(R.string.saved, saved)) statusText.text = ""
+                    Engine.savedName = null
+                }
                 showState()
             }
         }.start()
