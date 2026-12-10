@@ -90,6 +90,8 @@ class Recorder(
         // Cada lectura, unos 20 ms; el búfer de Android, medio segundo
         private const val READ_MS = 20
         private const val BUFFER_MS = 500
+        // la espera antes del segundo intento de abrir la entrada
+        private const val RETRY_MS = 300L
         // Cuántos trozos pueden esperar al escritor: unos 20 s
         private const val MAX_WAITING = 1000
         // La cabecera se pone al día cada 2 s
@@ -166,8 +168,24 @@ class Recorder(
     }
 
     /** Opens the input and starts reading; throws if Android refuses this format or input. */
-    @SuppressLint("MissingPermission")         // (la ventana pide el permiso antes)
     fun start() {
+        try {
+            open()
+        } catch (e: Exception) {
+            // Android a veces niega el micrófono un instante (justo después de instalar, al arrancar):
+            // un segundo intento, antes de rendirse
+            Thread.sleep(RETRY_MS)
+            open()
+        }
+        repeat(32) { free.offer(newChunk()) }
+        running = true
+        reader = Thread({ read() }, "py-record reader").apply { start() }
+        if (encoder != null) writer = Thread({ write() }, "py-record writer").apply { start() }
+    }
+
+    /** The input opened and started, or an exception (with nothing left open). */
+    @SuppressLint("MissingPermission")         // (la ventana pide el permiso antes)
+    private fun open() {
         source = if (unprocessed(context)) MediaRecorder.AudioSource.UNPROCESSED
         else MediaRecorder.AudioSource.VOICE_RECOGNITION
         val encoding = when (settings.bits) {
@@ -196,10 +214,6 @@ class Recorder(
             release()
             throw IllegalStateException(context.getString(R.string.input_busy))
         }
-        repeat(32) { free.offer(newChunk()) }
-        running = true
-        reader = Thread({ read() }, "py-record reader").apply { start() }
-        if (encoder != null) writer = Thread({ write() }, "py-record writer").apply { start() }
     }
 
     private fun newChunk(): ByteBuffer {
