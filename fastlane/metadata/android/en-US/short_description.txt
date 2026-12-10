@@ -1,0 +1,1 @@
+Records music from the microphone as it comes: no effects, gain or compression

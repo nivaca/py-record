@@ -129,7 +129,7 @@ class MainActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
-        Engine.listener = { runOnUiThread { showState() } }
+        Engine.listener = { runOnUiThread { stateChanged() } }
         getSystemService(AudioManager::class.java).registerAudioDeviceCallback(devices, handler)
         rescue()
         if (hasMic()) listen() else askMic()
@@ -146,6 +146,14 @@ class MainActivity : Activity() {
         // Sin grabar, los medidores dejan el micrófono al salir de la ventana
         if (!isChangingConfigurations) Engine.stopMonitor()
         super.onStop()
+    }
+
+    /** A recording started or ended (here, in the notification, or by an error): the window shows it, and
+     * once it ended, the meters listen again. */
+    private fun stateChanged() {
+        showState()
+        if (!Engine.recording && framing && hasMic()) listen()
+        showSlow()
     }
 
     /** Recordings that a crash left half-written: mended and shown, in the background. */

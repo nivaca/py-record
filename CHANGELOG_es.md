@@ -1,0 +1,24 @@
+# Registro de cambios
+
+Los cambios de py-record, una grabadora de música para Android. El código
+está en [GitHub](https://github.com/nivaca/py-record).
+
+## Sin publicar
+
+La primera versión.
+
+- Graba música del micrófono del teléfono, o de una entrada USB, de
+  auriculares o de línea, sin efectos, sin ganancia automática y sin
+  compresión ni limitador: la fuente sin procesar donde el teléfono la
+  tiene, y el control automático de ganancia, la supresión de ruido y la
+  cancelación de eco apagados.
+- WAV (16 bits, 24 bits o 32 bits de coma flotante, RF64 al pasar de
+  4 GB) o FLAC sin pérdida (16 o 24 bits), a las frecuencias y con los
+  canales que admite la entrada.
+- Medidores de nivel con marca del pico y aviso de saturación, y lo que
+  Android hace de verdad con el sonido (su propio formato, una frecuencia
+  convertida, efectos).
+- Pausa, y grabación con la pantalla apagada, con una notificación.
+- Los archivos en Música/py-record, arreglados después de una caída; una
+  lista para reproducirlos, cambiarles el nombre, compartirlos y borrarlos.
+- En inglés y en español; en vertical y en horizontal, clara y oscura.

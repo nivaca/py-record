@@ -1,0 +1,21 @@
+# Changelog
+
+All notable changes to py-record, a recorder of music for Android. The
+source is on [GitHub](https://github.com/nivaca/py-record).
+
+## Unreleased
+
+The first version.
+
+- Records music from the phone's microphone, or from a USB, headset or
+  line input, with no effects, no automatic gain and no compression or
+  limiting: the unprocessed source where the phone has it, and the
+  automatic gain, noise suppressor and echo canceller turned off.
+- WAV (16-bit, 24-bit or 32-bit float, RF64 past 4 GB) or lossless FLAC
+  (16 or 24 bits), at the sample rates and channels the input takes.
+- Level meters with peak hold and a clip warning, and what Android really
+  does with the sound (its own format, a sample rate converted, effects).
+- Pause, and recording with the screen off, with a notification.
+- The files in Music/py-record, mended after a crash; a list to play,
+  rename, share and delete them.
+- In English and Spanish; portrait and landscape, light and dark.

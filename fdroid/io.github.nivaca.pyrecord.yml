@@ -1,0 +1,29 @@
+Categories:
+  - Multimedia
+License: GPL-3.0-or-later
+AuthorName: Nicolas Vaughan
+AuthorEmail: nicolasvaughan@proton.me
+SourceCode: https://github.com/nivaca/py-record
+IssueTracker: https://github.com/nivaca/py-record/issues
+Changelog: https://github.com/nivaca/py-record/blob/HEAD/CHANGELOG.md
+
+AutoName: py-record
+
+RepoType: git
+Repo: https://github.com/nivaca/py-record.git
+Binaries: https://github.com/nivaca/py-record/releases/download/v%v/py-record-%v.apk
+
+Builds:
+  - versionName: '1.0'
+    versionCode: 1
+    commit: v1.0
+    subdir: app
+    gradle:
+      - yes
+
+AllowedAPKSigningKeys: 8353c5958eba9224c4fb9658bc0e5a646336edd3fc2036156f68b726da3f428e
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: '1.0'
+CurrentVersionCode: 1

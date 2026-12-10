@@ -1,0 +1,15 @@
+<p>py-record graba música del micrófono del teléfono, o de uno conectado, tal como llega. Los teléfonos están hechos para llamar, y casi todas las apps de grabación toman lo que recibe una llamada: una ganancia que mueve el nivel, supresión de ruido, un limitador. py-record le pide a Android la entrada sin procesar, apaga el efecto que el teléfono haya puesto de todos modos y escribe las muestras en el archivo sin tocarlas.</p>
+
+<ul>
+<li>WAV (16 bits, 24 bits o 32 bits de coma flotante; RF64 al pasar de 4 GB) o FLAC sin pérdida (16 o 24 bits), con su propio codificador.</li>
+<li>El micrófono del teléfono, un micrófono o una interfaz de audio USB, el micrófono de unos auriculares o una entrada de línea; solo se ofrecen las frecuencias y los canales que admite la entrada.</li>
+<li>Sin ganancia digital, sin normalización, sin limitador, sin compresión.</li>
+<li>Medidores de nivel en dBFS, con marca del pico y un aviso de saturación que se queda hasta que se ve.</li>
+<li>Lo que Android hace de verdad: el formato propio de la entrada, una frecuencia convertida, un efecto que sigue activo, una entrada silenciada por una llamada.</li>
+<li>Pausa y reanudación en el mismo archivo; grabación con la pantalla apagada, con una notificación.</li>
+<li>Archivos en Música/py-record, con su fecha y hora por nombre, arreglados después de una caída.</li>
+<li>Una lista de las grabaciones para reproducirlas, cambiarles el nombre, compartirlas y borrarlas.</li>
+<li>En inglés y en español; en vertical y en horizontal, clara y oscura.</li>
+</ul>
+
+<p>Pide el micrófono, mostrar su notificación y leer audio (solo para listar las grabaciones hechas antes de reinstalarla). No usa internet. Es software libre, bajo la Licencia Pública General de GNU, versión 3 o posterior.</p>

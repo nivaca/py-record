@@ -1,0 +1,15 @@
+<p>py-record records music from the phone's microphone, or from one plugged in, as it comes. Phones are made for calls, and most recording apps take what a call gets: a gain that rides the level, noise suppression, a limiter. py-record asks Android for the unprocessed input, turns off whatever effect the phone may still have put on, and writes the samples to the file without touching them.</p>
+
+<ul>
+<li>WAV (16-bit, 24-bit or 32-bit float; RF64 past 4 GB) or lossless FLAC (16 or 24 bits), from its own encoder.</li>
+<li>The phone's microphone, a USB microphone or audio interface, a headset microphone or a line input; only the sample rates and channels the input takes are offered.</li>
+<li>No digital gain, no normalising, no limiter, no compression.</li>
+<li>Level meters in dBFS, with peak hold and a clip warning that stays until it is seen.</li>
+<li>What Android really does: the input's own format, a sample rate converted, an effect still on, an input silenced by a call.</li>
+<li>Pause and resume in the same file; recording with the screen off, with a notification.</li>
+<li>Files in Music/py-record, named by date and time, mended after a crash.</li>
+<li>A list of the recordings to play, rename, share and delete them.</li>
+<li>In English and Spanish; portrait and landscape, light and dark.</li>
+</ul>
+
+<p>It asks for the microphone, to show its notification, and to read audio (only to list recordings made before it was installed again). It does not use the internet. It is free software, under the GNU General Public License, version 3 or later.</p>
