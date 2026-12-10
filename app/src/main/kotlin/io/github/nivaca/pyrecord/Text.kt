@@ -10,6 +10,9 @@ import android.content.Context
 import android.media.AudioFormat
 import android.media.MediaRecorder
 
+/** A note under the meters: one SHORT line on the screen, the FULL sentence when touched; WARNING in amber. */
+data class Note(val short: String, val full: String, val warning: Boolean)
+
 object Text {
     /** "44.1 kHz" (or "44,1 kHz"). */
     fun rate(rate: Int, comma: Boolean): String {
@@ -81,16 +84,20 @@ object Text {
         return name + source
     }
 
-    /** What to tell about how Android records: each line, and whether it is a warning (true) or only a note. */
-    fun notes(context: Context, s: Settings, r: Recorder?): List<Pair<String, Boolean>> {
-        val out = mutableListOf<Pair<String, Boolean>>()
+    /** A note in its short form (SHORT) and its full one (FULL), both filled with ARGS. */
+    fun note(context: Context, short: Int, full: Int, warning: Boolean, vararg args: Any): Note =
+        Note(context.getString(short, *args), context.getString(full, *args), warning)
+
+    /** What to tell about how Android records: each note, short and full, and whether it is a warning. */
+    fun notes(context: Context, s: Settings, r: Recorder?): List<Note> {
+        val out = mutableListOf<Note>()
         val report = r?.report
-        if (r != null && r.error != null) out += r.error!! to true
+        if (r != null && r.error != null) out += Note(r.error!!, r.error!!, true)
         if (report == null) return out
         val c = comma(context)
         // Android cambia la frecuencia: eso ya es tocar el sonido
         if (report.deviceRate > 0 && report.deviceRate != s.rate) {
-            out += context.getString(R.string.note_resampled, rate(report.deviceRate, c), rate(s.rate, c)) to true
+            out += note(context, R.string.note_resampled_short, R.string.note_resampled, true, rate(report.deviceRate, c), rate(s.rate, c))
         }
         // Más bits de los que da la entrada: no se pierde nada, pero conviene saberlo
         val deviceBits = when (report.deviceEncoding) {
@@ -99,31 +106,31 @@ object Text {
             else -> 0
         }
         if (deviceBits in 1 until s.pcm.depth && s.bits != "16") {
-            out += context.getString(R.string.note_padded, deviceBits) to false
+            out += note(context, R.string.note_padded_short, R.string.note_padded, false, deviceBits)
         }
         if (report.deviceChannels in 1 until s.channels) {
-            out += context.getString(R.string.note_channels, report.deviceChannels) to true
+            out += note(context, R.string.note_channels_short, R.string.note_channels, true, report.deviceChannels)
         }
         // Dos canales idénticos: la entrada es mono, y el estéreo solo dobla el archivo
-        if (r.sameChannels && s.channels == 2) out += context.getString(R.string.note_same_channels) to false
+        if (r.sameChannels && s.channels == 2) out += note(context, R.string.note_same_channels_short, R.string.note_same_channels, false)
         if (report.effects.isNotEmpty()) {
-            out += context.getString(R.string.note_effects, report.effects.joinToString(", ")) to true
+            out += note(context, R.string.note_effects_short, R.string.note_effects, true, report.effects.joinToString(", "))
         }
         if (report.stuck.isNotEmpty()) {
-            out += context.getString(R.string.note_stuck, report.stuck.joinToString(", ")) to true
+            out += note(context, R.string.note_stuck_short, R.string.note_stuck, true, report.stuck.joinToString(", "))
         }
         if (report.turnedOff.isNotEmpty()) {
-            out += context.getString(R.string.note_turned_off, report.turnedOff.joinToString(", ")) to false
+            out += note(context, R.string.note_turned_off_short, R.string.note_turned_off, false, report.turnedOff.joinToString(", "))
         }
         if (report.source != MediaRecorder.AudioSource.UNPROCESSED) {
-            out += context.getString(R.string.note_no_unprocessed) to false
+            out += note(context, R.string.note_no_unprocessed_short, R.string.note_no_unprocessed, false)
         }
         if (report.routed != null && Inputs.lowQuality(report.routed)) {
-            out += context.getString(R.string.note_bluetooth) to true
+            out += note(context, R.string.note_bluetooth_short, R.string.note_bluetooth, true)
         }
-        if (report.silenced) out += context.getString(R.string.note_silenced) to true
+        if (report.silenced) out += note(context, R.string.note_silenced_short, R.string.note_silenced, true)
         if (r.lost > 0) {
-            out += context.getString(R.string.note_lost, Names.duration(maxOf(1, r.lost / s.rate))) to true
+            out += note(context, R.string.note_lost_short, R.string.note_lost, true, Names.duration(maxOf(1, r.lost / s.rate)))
         }
         return out
     }

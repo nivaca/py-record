@@ -28,6 +28,19 @@
     <!-- What Android does with the sound -->
     <string name="source_unprocessed">unprocessed</string>
     <string name="source_voice">voice-recognition source</string>
+    <string name="note_resampled_short">Android converts %1$s to %2$s</string>
+    <string name="note_padded_short">%1$d-bit input, kept exactly</string>
+    <string name="note_channels_short">The input has %1$d channel(s)</string>
+    <string name="note_effects_short">Effects on: %1$s</string>
+    <string name="note_stuck_short">Would not turn off: %1$s</string>
+    <string name="note_turned_off_short">Turned off: %1$s</string>
+    <string name="note_same_channels_short">Both channels the same: mono input</string>
+    <string name="note_no_unprocessed_short">Voice-recognition source, no gain</string>
+    <string name="note_bluetooth_short">Bluetooth: phone-call quality</string>
+    <string name="note_silenced_short">Android silenced the input</string>
+    <string name="note_lost_short">%1$s lost: storage too slow</string>
+    <string name="note_missing_input_short">The chosen input is not connected</string>
+    <string name="notes_title">Notes on the input</string>
     <string name="note_resampled">Android resamples: the input runs at %1$s, not at %2$s. Choose %1$s to record it as it is.</string>
     <string name="note_padded">The input gives %1$d-bit samples; they are kept exactly, with zeros below.</string>
     <string name="note_channels">The input gives %1$d channel(s): Android makes up the others.</string>

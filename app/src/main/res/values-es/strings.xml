@@ -26,6 +26,19 @@
     <!-- Lo que Android hace con el sonido -->
     <string name="source_unprocessed">sin procesar</string>
     <string name="source_voice">fuente de reconocimiento de voz</string>
+    <string name="note_resampled_short">Android convierte %1$s a %2$s</string>
+    <string name="note_padded_short">Entrada de %1$d bits, guardada exacta</string>
+    <string name="note_channels_short">La entrada tiene %1$d canal(es)</string>
+    <string name="note_effects_short">Efectos activos: %1$s</string>
+    <string name="note_stuck_short">No se apagaron: %1$s</string>
+    <string name="note_turned_off_short">Apagados: %1$s</string>
+    <string name="note_same_channels_short">Canales iguales: entrada mono</string>
+    <string name="note_no_unprocessed_short">Fuente de reconocimiento de voz, sin ganancia</string>
+    <string name="note_bluetooth_short">Bluetooth: calidad de llamada</string>
+    <string name="note_silenced_short">Android silenció la entrada</string>
+    <string name="note_lost_short">Se perdieron %1$s: memoria lenta</string>
+    <string name="note_missing_input_short">La entrada elegida no está conectada</string>
+    <string name="notes_title">Avisos sobre la entrada</string>
     <string name="note_resampled">Android convierte la frecuencia: la entrada va a %1$s, no a %2$s. Elija %1$s para grabarla tal cual.</string>
     <string name="note_padded">La entrada da muestras de %1$d bits; se guardan exactas, con ceros debajo.</string>
     <string name="note_channels">La entrada da %1$d canal(es): Android inventa los demás.</string>

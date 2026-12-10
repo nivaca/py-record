@@ -74,6 +74,8 @@ class MainActivity : Activity() {
     var s = Settings()
         private set
     private var framing = false
+    // the notes on the screen now, for their full text when touched
+    private var shownNotes = listOf<Note>()
     private var lastFrame = 0L
     private var lastSlow = 0L
     private val handler = Handler(Looper.getMainLooper())
@@ -138,6 +140,7 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.recordings).setOnClickListener { openRecordings() }
         formatText.setOnClickListener { choosePreset() }
         inputText.setOnClickListener { openSettings() }
+        notesText.setOnClickListener { showNotes() }
         showState()
         showSlow()
     }
@@ -342,6 +345,14 @@ class MainActivity : Activity() {
         popup.show()
     }
 
+    /** The notes in full, each with its mark. */
+    private fun showNotes() {
+        if (shownNotes.isEmpty()) return
+        val text = shownNotes.joinToString("\n\n") { (if (it.warning) "⚠ " else "ⓘ ") + it.full }
+        android.app.AlertDialog.Builder(this).setTitle(R.string.notes_title).setMessage(text)
+            .setPositiveButton(android.R.string.ok, null).show()
+    }
+
     private fun openRecordings() = startActivity(Intent(this, RecordingsActivity::class.java))
 
     // --- el menú
@@ -460,14 +471,16 @@ class MainActivity : Activity() {
         inputText.text = Text.input(this, used, r?.report)
         val notes = Text.notes(this, used, r).toMutableList()
         if (s.device.isNotEmpty() && Inputs.find(this, s.device) == null) {
-            notes.add(0, getString(R.string.note_missing_input) to true)
+            notes.add(0, Text.note(this, R.string.note_missing_input_short, R.string.note_missing_input, true))
         }
+        shownNotes = notes
+        // Una línea corta por aviso: ⓘ si solo informa, ⚠ en ámbar si es un problema
         val b = SpannableStringBuilder()
-        for ((text, warning) in notes) {
+        for (n in notes) {
             if (b.isNotEmpty()) b.append('\n')
             val start = b.length
-            b.append(if (warning) "⚠ $text" else text)
-            if (warning) b.setSpan(ForegroundColorSpan(Palette.AMBER), start, b.length, 0)
+            b.append(if (n.warning) "⚠ " + n.short else "ⓘ " + n.short)
+            if (n.warning) b.setSpan(ForegroundColorSpan(amber()), start, b.length, 0)
         }
         notesText.text = b
         notesText.visibility = if (b.isEmpty()) View.GONE else View.VISIBLE
