@@ -78,6 +78,8 @@
 
     <!-- Los ajustes -->
     <string name="settings">Ajustes</string>
+    <string name="rename_in_list">Cámbiele el nombre desde Grabaciones: Android tiene que confirmarlo.</string>
+    <string name="last_recording">Última grabación</string>
     <string name="more_settings">Ajustes…</string>
     <string name="hold_to_stop">Mantenga pulsado el botón para parar</string>
     <string name="rec_mark">● GRABANDO</string>

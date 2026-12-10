@@ -141,7 +141,13 @@ object Library {
     }
 
     /** The recordings in the folder, newest first, with their length and format read from their headers. */
-    fun list(context: Context, comma: Boolean): List<Item> {
+    fun list(context: Context, comma: Boolean): List<Item> = rows(context).map { describe(context, it, comma) }
+
+    /** The newest recording, described, or null if there is none. */
+    fun latest(context: Context, comma: Boolean): Item? = rows(context).firstOrNull()?.let { describe(context, it, comma) }
+
+    // Las filas del MediaStore, la más nueva primero (sin abrir los archivos)
+    private fun rows(context: Context): List<Item> {
         val resolver = context.contentResolver
         val items = mutableListOf<Item>()
         val projection = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME,
@@ -153,7 +159,7 @@ object Library {
                     c.getLong(2), c.getLong(3), c.getString(4) ?: "")
             }
         }
-        return items.map { describe(context, it, comma) }
+        return items
     }
 
     /** ITEM with its length and format, from its header. */

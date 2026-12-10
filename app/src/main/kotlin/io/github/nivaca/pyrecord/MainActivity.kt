@@ -70,6 +70,11 @@ class MainActivity : Activity() {
     private lateinit var recordButton: ImageButton
     private lateinit var pauseButton: Button
     private lateinit var statusText: TextView
+    private lateinit var lastCard: View
+    private lateinit var lastName: TextView
+    private lateinit var lastDetails: TextView
+    // la grabación más nueva, para su tarjeta (null: no hay ninguna)
+    private var latest: Item? = null
 
     var s = Settings()
         private set
@@ -119,6 +124,12 @@ class MainActivity : Activity() {
         recordButton = findViewById(R.id.record)
         pauseButton = findViewById(R.id.pause)
         statusText = findViewById(R.id.status)
+        lastCard = findViewById(R.id.last)
+        lastName = findViewById(R.id.last_name)
+        lastDetails = findViewById(R.id.last_details)
+        findViewById<Button>(R.id.last_play).setOnClickListener { latest?.let { Actions.play(this, it) } }
+        findViewById<Button>(R.id.last_share).setOnClickListener { latest?.let { Actions.share(this, listOf(it)) } }
+        findViewById<Button>(R.id.last_rename).setOnClickListener { latest?.let { renameLatest(it) } }
 
         meters.comma = comma
         // Grabar: un toque; parar: mantenerlo pulsado, para no cortar una toma por descuido
@@ -157,6 +168,7 @@ class MainActivity : Activity() {
         Engine.listener = { runOnUiThread { stateChanged() } }
         getSystemService(AudioManager::class.java).registerAudioDeviceCallback(devices, handler)
         rescue()
+        loadLatest()
         if (hasMic()) listen() else askMic()
         showState()
         framing = true
@@ -178,7 +190,34 @@ class MainActivity : Activity() {
     private fun stateChanged() {
         showState()
         if (!Engine.recording && framing && hasMic()) listen()
+        // (una toma acaba de terminar: la tarjeta pasa a ella)
+        if (!Engine.recording) loadLatest()
         showSlow()
+    }
+
+    /** Reads the newest recording in the background, for its card. */
+    private fun loadLatest() {
+        Thread {
+            val item = try { Library.latest(applicationContext, comma) } catch (_: Exception) { null }
+            runOnUiThread {
+                latest = item
+                showState()
+            }
+        }.start()
+    }
+
+    /** A new name for the last recording; one this app no longer owns is renamed from the list. */
+    private fun renameLatest(item: Item) {
+        Actions.askName(this, item) { name ->
+            try {
+                Library.rename(this, item, name)
+            } catch (_: SecurityException) {
+                Toast.makeText(this, R.string.rename_in_list, Toast.LENGTH_LONG).show()
+            } catch (e: Exception) {
+                Toast.makeText(this, e.message ?: e.javaClass.simpleName, Toast.LENGTH_LONG).show()
+            }
+            loadLatest()
+        }
     }
 
     /** Recordings that a crash left half-written: mended and shown, in the background. */
@@ -437,8 +476,14 @@ class MainActivity : Activity() {
             Engine.message = null
         }
         meters.setChannels((Engine.recorder?.settings ?: s).channels)
-        // Hidden, but keeping their place, when they only show while recording
-        meters.visibility = if (recording || !s.metersOnlyRecording) View.VISIBLE else View.INVISIBLE
+        // Los medidores, si se muestran; sin grabar, la última grabación (centrada si no hay medidores)
+        meters.visibility = if (recording || !s.metersOnlyRecording) View.VISIBLE else View.GONE
+        val last = latest
+        lastCard.visibility = if (!recording && last != null) View.VISIBLE else View.GONE
+        if (last != null) {
+            lastName.text = last.name
+            lastDetails.text = Actions.details(this, last)
+        }
         if (!recording) timeText.text = clock(0)
         // (con «▾»: un toque abre los preajustes; mientras graba no se cambian)
         formatText.text = Text.line(this, Engine.recorder?.settings ?: Inputs.fit(this, s)) + if (recording) "" else "  ▾"

@@ -15,17 +15,11 @@ package io.github.nivaca.pyrecord
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
-import android.content.ClipData
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.media.MediaPlayer
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.provider.MediaStore
-import android.text.InputType
-import android.text.format.DateUtils
 import android.view.ActionMode
 import android.view.Menu
 import android.view.MenuItem
@@ -34,11 +28,7 @@ import android.view.ViewGroup
 import android.view.WindowInsets
 import android.widget.AbsListView
 import android.widget.ArrayAdapter
-import android.widget.Button
-import android.widget.EditText
-import android.widget.LinearLayout
 import android.widget.ListView
-import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 
@@ -82,7 +72,7 @@ class RecordingsActivity : Activity() {
         emptyText = findViewById(R.id.empty)
         listView.emptyView = emptyText
         // Un toque reproduce; un toque largo empieza la selección (y entonces un toque marca)
-        listView.setOnItemClickListener { _, _, position, _ -> play(items[position]) }
+        listView.setOnItemClickListener { _, _, position, _ -> Actions.play(this, items[position]) }
         listView.choiceMode = ListView.CHOICE_MODE_MULTIPLE_MODAL
         listView.setMultiChoiceModeListener(selection)
         askRead()
@@ -133,20 +123,10 @@ class RecordingsActivity : Activity() {
                 val v = super.getView(position, convertView, parent)
                 val item = found[position]
                 v.findViewById<TextView>(android.R.id.text1).text = item.name
-                v.findViewById<TextView>(android.R.id.text2).text = details(item)
+                v.findViewById<TextView>(android.R.id.text2).text = Actions.details(this@RecordingsActivity, item)
                 return v
             }
         }
-    }
-
-    /** "9 Dec 2026, 18:42 · 3:24 · 45.2 MB · 96 kHz · 24-bit · stereo". */
-    private fun details(item: Item): String {
-        val parts = mutableListOf(DateUtils.formatDateTime(this, item.added * 1000,
-            DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_MONTH))
-        if (item.seconds >= 0) parts += Names.duration(item.seconds)
-        parts += Names.size(item.size, comma)
-        if (item.format.isNotEmpty()) parts += item.format
-        return parts.joinToString(" · ")
     }
 
     /** The recordings selected now, in the order of the list. */
@@ -185,8 +165,8 @@ class RecordingsActivity : Activity() {
                     for (i in items.indices) listView.setItemChecked(i, true)
                     return true
                 }
-                MENU_RENAME -> chosen.firstOrNull()?.let { askName(it) }
-                MENU_SHARE -> share(chosen)
+                MENU_RENAME -> chosen.firstOrNull()?.let { item -> Actions.askName(this@RecordingsActivity, item) { rename(item, it) } }
+                MENU_SHARE -> Actions.share(this@RecordingsActivity, chosen)
                 MENU_DELETE -> askDelete(chosen)
                 else -> return false
             }
@@ -197,106 +177,7 @@ class RecordingsActivity : Activity() {
         override fun onDestroyActionMode(mode: ActionMode) {}
     }
 
-    // --- reproducir
-
-    private fun play(item: Item) {
-        val player = MediaPlayer()
-        try {
-            player.setDataSource(this, item.uri)
-            player.prepare()
-        } catch (e: Exception) {
-            player.release()
-            Toast.makeText(this, getString(R.string.cannot_play, e.message ?: e.javaClass.simpleName), Toast.LENGTH_LONG).show()
-            return
-        }
-        val pad = (20 * resources.displayMetrics.density).toInt()
-        val bar = SeekBar(this).apply { max = player.duration.coerceAtLeast(1) }
-        val time = TextView(this).apply { textAlignment = View.TEXT_ALIGNMENT_CENTER }
-        val button = Button(this).apply { isAllCaps = false }
-        val box = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(pad, pad / 2, pad, 0)
-            addView(TextView(context).apply { text = details(item) })
-            addView(bar)
-            addView(time)
-            addView(button)
-        }
-        val handler = Handler(Looper.getMainLooper())
-        fun showTime() {
-            time.text = Names.duration(player.currentPosition / 1000L) + " / " + Names.duration(player.duration / 1000L)
-            button.text = getString(if (player.isPlaying) R.string.pause else R.string.play)
-        }
-        val ticker = object : Runnable {
-            override fun run() {
-                bar.progress = player.currentPosition
-                showTime()
-                handler.postDelayed(this, 200)
-            }
-        }
-        button.setOnClickListener {
-            if (player.isPlaying) player.pause() else player.start()
-            showTime()
-        }
-        bar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(b: SeekBar, value: Int, fromUser: Boolean) {
-                if (fromUser) player.seekTo(value)
-            }
-            override fun onStartTrackingTouch(b: SeekBar) {}
-            override fun onStopTrackingTouch(b: SeekBar) {}
-        })
-        player.setOnCompletionListener { showTime() }
-        player.start()
-        handler.post(ticker)
-        AlertDialog.Builder(this).setTitle(item.name).setView(box)
-            .setPositiveButton(R.string.close, null)
-            .setOnDismissListener {
-                handler.removeCallbacks(ticker)
-                player.release()
-            }.show()
-    }
-
-    // --- compartir, cambiar el nombre, borrar
-
-    private fun share(chosen: List<Item>) {
-        if (chosen.isEmpty()) return
-        val send = if (chosen.size == 1) Intent(Intent.ACTION_SEND).apply {
-            type = chosen[0].mime.ifEmpty { "audio/*" }
-            putExtra(Intent.EXTRA_STREAM, chosen[0].uri)
-        } else Intent(Intent.ACTION_SEND_MULTIPLE).apply {
-            // un solo tipo si todas son del mismo formato; si no, audio en general
-            type = chosen.map { it.mime }.distinct().singleOrNull()?.ifEmpty { null } ?: "audio/*"
-            putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(chosen.map { it.uri }))
-        }
-        // Los archivos también como ClipData: así el selector puede leer sus nombres, no solo su número
-        val clip = ClipData(chosen[0].name, arrayOf(send.type), ClipData.Item(chosen[0].uri))
-        for (item in chosen.drop(1)) clip.addItem(ClipData.Item(item.uri))
-        send.clipData = clip
-        send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        startActivity(Intent.createChooser(send, if (chosen.size == 1) chosen[0].name else getString(R.string.selected, chosen.size)))
-    }
-
-    private fun extension(item: Item) = "." + item.name.substringAfterLast('.', "wav")
-
-    private fun askName(item: Item) {
-        val ext = extension(item)
-        val field = EditText(this).apply {
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
-            setText(item.name.removeSuffix(ext))
-            selectAll()
-        }
-        val pad = (20 * resources.displayMetrics.density).toInt()
-        val box = LinearLayout(this).apply {
-            setPadding(pad, pad / 2, pad, 0)
-            addView(field, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            addView(TextView(context).apply { text = ext })
-        }
-        AlertDialog.Builder(this).setTitle(R.string.rename).setView(box)
-            .setPositiveButton(android.R.string.ok) { _, _ ->
-                val name = Names.cleanFileName(field.text.toString(), ext)
-                if (name != null && name != item.name) rename(item, name)
-            }
-            .setNegativeButton(android.R.string.cancel, null).show()
-    }
+    // --- cambiar el nombre, borrar (reproducir y compartir: Actions)
 
     private fun rename(item: Item, name: String) {
         try {

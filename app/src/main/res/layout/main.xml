@@ -50,13 +50,24 @@
             android:gravity="center"
             android:textAppearance="@android:style/TextAppearance.DeviceDefault.Small" />
 
-        <io.github.nivaca.pyrecord.MeterView
-            android:id="@+id/meters"
+        <!-- (en medio: los medidores, y sin grabar la última grabación; centrada si los medidores no están) -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_marginTop="8dp"
             android:layout_weight="1"
-            android:minHeight="96dp" />
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <io.github.nivaca.pyrecord.MeterView
+                android:id="@+id/meters"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:minHeight="96dp" />
+
+            <include layout="@layout/last_card" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/format"

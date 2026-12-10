@@ -105,11 +105,21 @@
             android:layout_weight="1.2"
             android:orientation="vertical">
 
-            <io.github.nivaca.pyrecord.MeterView
-                android:id="@+id/meters"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1" />
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <io.github.nivaca.pyrecord.MeterView
+                    android:id="@+id/meters"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <include layout="@layout/last_card" />
+            </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
