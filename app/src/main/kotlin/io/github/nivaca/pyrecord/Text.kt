@@ -1,0 +1,103 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+/*
+ * Los textos de la ventana que se arman con datos: el formato ("96 kHz ·
+ * 24 bits · estéreo · FLAC"), la entrada en uso, y los avisos de lo que
+ * Android hace con el sonido, sacados del informe del grabador (Report).
+ */
+package io.github.nivaca.pyrecord
+
+import android.content.Context
+import android.media.AudioFormat
+import android.media.MediaRecorder
+
+object Text {
+    /** "44.1 kHz" (or "44,1 kHz"). */
+    fun rate(rate: Int, comma: Boolean): String {
+        val k = if (rate % 1000 == 0) (rate / 1000).toString() else String.format(java.util.Locale.ROOT, "%.1f", rate / 1000.0)
+        return (if (comma) k.replace('.', ',') else k) + " kHz"
+    }
+
+    fun depth(context: Context, bits: String): String = when (bits) {
+        "16" -> context.getString(R.string.bits_16)
+        "24" -> context.getString(R.string.bits_24)
+        "32f" -> context.getString(R.string.bits_32f)
+        else -> context.getString(R.string.bits_n, bits)
+    }
+
+    fun channels(context: Context, n: Int): String = when (n) {
+        1 -> context.getString(R.string.mono)
+        2 -> context.getString(R.string.stereo)
+        else -> context.getString(R.string.channels_n, n)
+    }
+
+    /** "96 kHz · 24-bit · stereo". */
+    fun format(context: Context, rate: Int, bits: String, channels: Int, comma: Boolean): String =
+        rate(rate, comma) + " · " + depth(context, bits) + " · " + channels(context, channels)
+
+    private fun comma(context: Context) = context.resources.configuration.locales[0].language == "es"
+
+    /** "96 kHz · 24-bit · stereo · FLAC", the line under the meters. */
+    fun line(context: Context, s: Settings): String =
+        format(context, s.rate, s.bits, s.channels, comma(context)) + " · " + s.format.uppercase()
+
+    /** "96 kHz · 24-bit · FLAC", for the notification. */
+    fun short(context: Context, s: Settings): String =
+        rate(s.rate, comma(context)) + " · " + depth(context, s.bits) + " · " + s.format.uppercase()
+
+    /** "Phone microphone · unprocessed": the input really in use and the source. */
+    fun input(context: Context, s: Settings, report: Report?): String {
+        val device = report?.routed ?: Inputs.find(context, s.device)
+        val name = device?.let { Inputs.label(context, it) } ?: context.getString(R.string.input_automatic)
+        val source = when (report?.source) {
+            null -> ""
+            MediaRecorder.AudioSource.UNPROCESSED -> " · " + context.getString(R.string.source_unprocessed)
+            else -> " · " + context.getString(R.string.source_voice)
+        }
+        return name + source
+    }
+
+    /** What to tell about how Android records: each line, and whether it is a warning (true) or only a note. */
+    fun notes(context: Context, s: Settings, r: Recorder?): List<Pair<String, Boolean>> {
+        val out = mutableListOf<Pair<String, Boolean>>()
+        val report = r?.report
+        if (r != null && r.error != null) out += r.error!! to true
+        if (report == null) return out
+        val c = comma(context)
+        // Android cambia la frecuencia: eso ya es tocar el sonido
+        if (report.deviceRate > 0 && report.deviceRate != s.rate) {
+            out += context.getString(R.string.note_resampled, rate(report.deviceRate, c), rate(s.rate, c)) to true
+        }
+        // Más bits de los que da la entrada: no se pierde nada, pero conviene saberlo
+        val deviceBits = when (report.deviceEncoding) {
+            AudioFormat.ENCODING_PCM_16BIT -> 16
+            AudioFormat.ENCODING_PCM_8BIT -> 8
+            else -> 0
+        }
+        if (deviceBits in 1 until s.pcm.depth && s.bits != "16") {
+            out += context.getString(R.string.note_padded, deviceBits) to false
+        }
+        if (report.deviceChannels in 1 until s.channels) {
+            out += context.getString(R.string.note_channels, report.deviceChannels) to true
+        }
+        if (report.effects.isNotEmpty()) {
+            out += context.getString(R.string.note_effects, report.effects.joinToString(", ")) to true
+        }
+        if (report.stuck.isNotEmpty()) {
+            out += context.getString(R.string.note_stuck, report.stuck.joinToString(", ")) to true
+        }
+        if (report.turnedOff.isNotEmpty()) {
+            out += context.getString(R.string.note_turned_off, report.turnedOff.joinToString(", ")) to false
+        }
+        if (report.source != MediaRecorder.AudioSource.UNPROCESSED) {
+            out += context.getString(R.string.note_no_unprocessed) to false
+        }
+        if (report.routed != null && Inputs.lowQuality(report.routed)) {
+            out += context.getString(R.string.note_bluetooth) to true
+        }
+        if (report.silenced) out += context.getString(R.string.note_silenced) to true
+        if (r.lost > 0) {
+            out += context.getString(R.string.note_lost, Names.duration(maxOf(1, r.lost / s.rate))) to true
+        }
+        return out
+    }
+}

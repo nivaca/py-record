@@ -1,0 +1,111 @@
+<resources>
+    <!-- La ventana -->
+    <string name="record">Grabar</string>
+    <string name="stop">Parar</string>
+    <string name="pause">Pausa</string>
+    <string name="resume">Seguir</string>
+    <string name="recordings">Grabaciones</string>
+    <string name="meters_help">Medidores de nivel, en dBFS. Tóquelos para borrar los avisos de saturación y los picos más altos.</string>
+    <string name="left_about">queda espacio para unas %1$s</string>
+    <string name="left_at_least">queda espacio para %1$s por lo menos</string>
+    <string name="recording_into">Grabando en Música/py-record/%1$s</string>
+    <string name="saved">Guardada: Música/py-record/%1$s</string>
+    <string name="nothing_recorded">No se grabó nada, así que no se guardó ningún archivo.</string>
+    <string name="recovered">Recuperada después de una caída: %1$s</string>
+    <string name="stop_first">Primero pare la grabación.</string>
+    <string name="mic_needed">py-record necesita el micrófono. Toque Grabar para permitirlo.</string>
+    <string name="mic_denied">El micrófono no está permitido. Toque Grabar para abrir los ajustes de la app y permitirlo.</string>
+    <string name="cannot_open">La entrada no se abre: %1$s</string>
+    <string name="cannot_record">No se puede grabar: %1$s</string>
+    <string name="cannot_create">Android no dejó crear el archivo en Música/py-record.</string>
+    <string name="format_refused">Android no graba en este formato desde esta entrada. Elija otra frecuencia, otra profundidad u otro número de canales.</string>
+    <string name="input_busy">La entrada la está usando otra app o una llamada.</string>
+    <string name="read_failed">La entrada dejó de dar sonido (error %1$d).</string>
+    <string name="write_failed">No se pudo escribir el archivo (%1$s). Se conserva lo grabado hasta entonces.</string>
+
+    <!-- Lo que Android hace con el sonido -->
+    <string name="source_unprocessed">sin procesar</string>
+    <string name="source_voice">fuente de reconocimiento de voz</string>
+    <string name="note_resampled">Android convierte la frecuencia: la entrada va a %1$s, no a %2$s. Elija %1$s para grabarla tal cual.</string>
+    <string name="note_padded">La entrada da muestras de %1$d bits; se guardan exactas, con ceros debajo.</string>
+    <string name="note_channels">La entrada da %1$d canal(es): Android inventa los demás.</string>
+    <string name="note_effects">Android dice que estos efectos están activos: %1$s.</string>
+    <string name="note_stuck">Estos efectos no se dejaron apagar: %1$s.</string>
+    <string name="note_turned_off">Apagados: %1$s.</string>
+    <string name="note_no_unprocessed">Este teléfono no tiene fuente sin procesar; se usa la de reconocimiento de voz, que no tiene ganancia automática.</string>
+    <string name="note_bluetooth">Un micrófono Bluetooth da, como mucho, calidad de llamada.</string>
+    <string name="note_silenced">Android silenció la entrada (la está usando otra app o una llamada).</string>
+    <string name="note_lost">Se perdieron %1$s de sonido: la memoria no daba abasto.</string>
+    <string name="note_missing_input">La entrada elegida no está conectada: se usa la automática.</string>
+    <string name="effect_agc">control automático de ganancia</string>
+    <string name="effect_ns">supresión de ruido</string>
+    <string name="effect_aec">cancelación de eco</string>
+
+    <!-- Las entradas -->
+    <string name="input_automatic">Automática (la elige Android)</string>
+    <string name="input_builtin">Micrófono del teléfono</string>
+    <string name="input_usb">USB</string>
+    <string name="input_headset">Micrófono de auriculares</string>
+    <string name="input_line">Entrada de línea</string>
+    <string name="input_dock">Base</string>
+    <string name="input_hdmi">HDMI</string>
+    <string name="input_bluetooth">Bluetooth</string>
+    <string name="input_other">Otra entrada</string>
+    <string name="input_not_connected">La entrada elegida (no conectada)</string>
+
+    <!-- Los formatos -->
+    <string name="bits_16">16 bits</string>
+    <string name="bits_24">24 bits</string>
+    <string name="bits_32f">32 bits coma flotante</string>
+    <string name="bits_n">%1$s bits</string>
+    <string name="mono">mono</string>
+    <string name="stereo">estéreo</string>
+    <string name="channels_n">%1$d canales</string>
+
+    <!-- Los ajustes -->
+    <string name="settings">Ajustes</string>
+    <string name="input">Entrada</string>
+    <string name="input_help">El micrófono del teléfono, o uno conectado (USB, auriculares). Solo se ofrecen sus propias frecuencias y canales.</string>
+    <string name="format">Formato del archivo</string>
+    <string name="format_wav">WAV (las muestras tal cual)</string>
+    <string name="format_flac">FLAC (sin pérdida, cerca de la mitad de tamaño)</string>
+    <string name="format_help">Los dos guardan cada muestra exacta. FLAC las empaqueta sin perder nada; admite 16 o 24 bits, no coma flotante.</string>
+    <string name="sample_rate">Frecuencia de muestreo</string>
+    <string name="rate_help_own">Las frecuencias que esta entrada dice admitir. Una más alta solo sirve si la entrada misma va a ella: py-record avisa si Android tiene que convertir.</string>
+    <string name="rate_help_any">Esta entrada no dice qué frecuencias admite; py-record avisa si Android tiene que convertir la elegida.</string>
+    <string name="bit_depth">Profundidad</string>
+    <string name="depth_help">24 bits o 32 bits de coma flotante conservan el detalle más bajo de una buena entrada; para la mayoría de los micrófonos de teléfono bastan 16.</string>
+    <string name="depth_help_16">Esta entrada dice que da 16 bits.</string>
+    <string name="depth_help_old">Los enteros de 24 bits piden Android 12 o posterior; la coma flotante de 32 bits funciona aquí.</string>
+    <string name="channels">Canales</string>
+    <string name="channels_help">El estéreo del teléfono pide que tenga dos micrófonos; mono usa uno.</string>
+    <string name="keep_screen_on">Mantener la pantalla encendida mientras graba</string>
+    <string name="keep_screen_on_help">Si está apagado, la grabación sigue igual con la pantalla apagada.</string>
+    <string name="language">Idioma</string>
+    <string name="language_system">El del sistema</string>
+
+    <!-- Las grabaciones -->
+    <string name="no_recordings">Todavía no hay grabaciones. Se guardan en Música/py-record.</string>
+    <string name="play">Reproducir</string>
+    <string name="rename">Cambiar el nombre</string>
+    <string name="share">Compartir</string>
+    <string name="delete">Borrar</string>
+    <string name="delete_confirm">¿Borrar %1$s? No se puede deshacer.</string>
+    <string name="close">Cerrar</string>
+    <string name="cannot_play">No se puede reproducir: %1$s</string>
+
+    <!-- La notificación -->
+    <string name="notification_channel">Grabación</string>
+    <string name="notification_recording">Grabando</string>
+    <string name="notification_paused">En pausa</string>
+
+    <!-- El menú y los diálogos -->
+    <string name="menu_settings">Ajustes</string>
+    <string name="menu_licences">Licencias</string>
+    <string name="menu_about">Acerca de</string>
+    <string name="licences">Licencias</string>
+    <string name="about_title">Acerca de py-record</string>
+    <string name="version">versión %1$s</string>
+    <string name="about_text">Graba música del micrófono del teléfono, o de uno conectado, tal como llega: sin efectos, sin ganancia automática, sin compresión ni limitador. WAV o FLAC sin pérdida, a las frecuencias que admite la entrada.</string>
+    <string name="licence">Software libre, bajo la Licencia Pública General de GNU, versión 3 o posterior.</string>
+</resources>

@@ -1,0 +1,16 @@
+<resources>
+    <!-- Sin la barra de acción de la ventana: la barra va en la disposición, debajo de la de estado -->
+    <style name="Theme.PyRecord" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+
+    <!-- Los botones de los lados (Pausa, Grabaciones) -->
+    <style name="SideButton" parent="@android:style/Widget.DeviceDefault.Button">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+</resources>

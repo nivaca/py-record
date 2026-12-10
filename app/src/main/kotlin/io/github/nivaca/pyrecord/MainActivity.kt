@@ -1,0 +1,401 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+/*
+ * La ventana de py-record: arriba el tiempo grabado y lo que ocupa (o el
+ * espacio que queda), en el centro los medidores, debajo el formato, la
+ * entrada y los avisos de lo que Android hace con el sonido, y abajo los
+ * botones Pausa, Grabar/Parar y Grabaciones.
+ *
+ * Con la ventana a la vista y sin grabar, los medidores escuchan la entrada
+ * (sin escribir nada), para colocar el teléfono o ajustar la ganancia de una
+ * interfaz antes de grabar. La grabación es de Engine y de su servicio, no
+ * de la ventana: sigue con la pantalla apagada o fuera de la app.
+ */
+package io.github.nivaca.pyrecord
+
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.content.SharedPreferences
+import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Environment
+import android.os.Handler
+import android.os.Looper
+import android.os.StatFs
+import android.provider.Settings as AndroidSettings
+import android.text.SpannableStringBuilder
+import android.text.style.ForegroundColorSpan
+import android.view.Choreographer
+import android.view.KeyEvent
+import android.view.Menu
+import android.view.MenuItem
+import android.view.View
+import android.view.WindowInsets
+import android.view.WindowManager
+import android.widget.Button
+import android.widget.ImageButton
+import android.widget.TextView
+import android.widget.Toast
+import java.util.Locale
+
+class MainActivity : Activity() {
+    companion object {
+        private const val MENU_RECORDINGS = 1
+        private const val MENU_SETTINGS = 2
+        private const val MENU_LICENCES = 3
+        private const val MENU_ABOUT = 4
+        private const val ASK_MIC = 1
+        private const val ASK_NOTIFICATIONS = 2
+    }
+
+    private lateinit var prefs: SharedPreferences
+    private lateinit var timeText: TextView
+    private lateinit var sizeText: TextView
+    private lateinit var meters: MeterView
+    private lateinit var formatText: TextView
+    private lateinit var inputText: TextView
+    private lateinit var notesText: TextView
+    private lateinit var recordButton: ImageButton
+    private lateinit var pauseButton: Button
+    private lateinit var statusText: TextView
+
+    var s = Settings()
+        private set
+    private var framing = false
+    private var lastFrame = 0L
+    private var lastSlow = 0L
+    private val handler = Handler(Looper.getMainLooper())
+
+    val comma: Boolean get() = resources.configuration.locales[0].language == "es"
+
+    // --- el ciclo de la ventana
+
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
+        prefs = getSharedPreferences("settings", MODE_PRIVATE)
+        // La primera vez: la mejor calidad que da el micrófono del teléfono
+        val saved = prefs.getString("settings", null)
+        s = if (saved == null) Inputs.firstSettings(this).also { save(it) } else Store.fromJson(saved)
+        build()
+    }
+
+    private fun build() {
+        setContentView(R.layout.main)
+        setActionBar(findViewById(R.id.toolbar))
+        // De borde a borde (obligatorio desde Android 15): nada queda bajo las barras del sistema
+        findViewById<View>(R.id.root).setOnApplyWindowInsetsListener { view, insets ->
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            } else {
+                @Suppress("DEPRECATION")
+                view.setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
+                    insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
+            }
+            insets
+        }
+        timeText = findViewById(R.id.time)
+        sizeText = findViewById(R.id.size)
+        meters = findViewById(R.id.meters)
+        formatText = findViewById(R.id.format)
+        inputText = findViewById(R.id.input)
+        notesText = findViewById(R.id.notes)
+        recordButton = findViewById(R.id.record)
+        pauseButton = findViewById(R.id.pause)
+        statusText = findViewById(R.id.status)
+
+        meters.comma = comma
+        recordButton.setOnClickListener { toggle() }
+        pauseButton.setOnClickListener { Engine.pause(this, !Engine.paused) }
+        findViewById<Button>(R.id.recordings).setOnClickListener { openRecordings() }
+        formatText.setOnClickListener { openSettings() }
+        inputText.setOnClickListener { openSettings() }
+        showState()
+        showSlow()
+    }
+
+    override fun onConfigurationChanged(config: Configuration) {
+        super.onConfigurationChanged(config)
+        // Otra disposición (vertical u horizontal) sin parar la grabación
+        build()
+        invalidateOptionsMenu()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        Engine.listener = { runOnUiThread { showState() } }
+        getSystemService(AudioManager::class.java).registerAudioDeviceCallback(devices, handler)
+        rescue()
+        if (hasMic()) listen() else askMic()
+        showState()
+        framing = true
+        Choreographer.getInstance().postFrameCallback(frame)
+    }
+
+    override fun onStop() {
+        framing = false
+        Choreographer.getInstance().removeFrameCallback(frame)
+        Engine.listener = null
+        getSystemService(AudioManager::class.java).unregisterAudioDeviceCallback(devices)
+        // Sin grabar, los medidores dejan el micrófono al salir de la ventana
+        if (!isChangingConfigurations) Engine.stopMonitor()
+        super.onStop()
+    }
+
+    /** Recordings that a crash left half-written: mended and shown, in the background. */
+    private fun rescue() {
+        if (Engine.recording) return
+        Thread {
+            val names = Library.recover(applicationContext, Engine.writing)
+            if (names.isNotEmpty()) runOnUiThread {
+                statusText.text = getString(R.string.recovered, names.joinToString(", "))
+            }
+        }.start()
+    }
+
+    // An input plugged in or out: the meters start again with what is there now
+    private val devices = object : AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>) = devicesChanged()
+        override fun onAudioDevicesRemoved(removed: Array<out AudioDeviceInfo>) = devicesChanged()
+    }
+
+    private fun devicesChanged() {
+        if (!Engine.recording) {
+            Engine.stopMonitor()
+            if (framing && hasMic()) listen()
+        }
+        showSlow()
+    }
+
+    // --- el micrófono
+
+    private fun hasMic() = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+    private fun askMic() {
+        // Negado para siempre: solo queda abrir los ajustes de la app
+        if (prefs.getBoolean("asked_mic", false) && !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)) {
+            statusText.text = getString(R.string.mic_denied)
+            return
+        }
+        prefs.edit().putBoolean("asked_mic", true).apply()
+        requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), ASK_MIC)
+    }
+
+    override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, results: IntArray) {
+        super.onRequestPermissionsResult(code, permissions, results)
+        val granted = results.firstOrNull() == PackageManager.PERMISSION_GRANTED
+        when (code) {
+            ASK_MIC -> if (granted) {
+                statusText.text = ""
+                listen()
+            } else {
+                statusText.text = getString(R.string.mic_needed)
+            }
+            // La notificación se puso antes del permiso, y Android no la muestra: se pone de nuevo
+            ASK_NOTIFICATIONS -> if (granted) RecordService.refresh(this)
+        }
+    }
+
+    /** The meters listen to the input, if nothing records. */
+    private fun listen() {
+        if (Engine.recorder != null) return
+        try {
+            Engine.monitor(this, Inputs.fit(this, s))
+        } catch (e: Exception) {
+            statusText.text = getString(R.string.cannot_open, e.message ?: e.javaClass.simpleName)
+        }
+    }
+
+    // --- grabar
+
+    private fun toggle() {
+        if (Engine.recording) {
+            Engine.stop(this)
+            return
+        }
+        if (!hasMic()) {
+            if (prefs.getBoolean("asked_mic", false) && !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)) {
+                // (denegado para siempre: los ajustes de la app)
+                startActivity(Intent(AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+            } else {
+                askMic()
+            }
+            return
+        }
+        val fitted = Inputs.fit(this, s)
+        if (fitted != s) change(fitted)
+        try {
+            Engine.record(this, s)
+        } catch (e: Exception) {
+            statusText.text = getString(R.string.cannot_record, e.message ?: e.javaClass.simpleName)
+            listen()
+            return
+        }
+        meters.reset()
+        statusText.text = getString(R.string.recording_into, Engine.output?.name ?: "")
+        askNotifications()
+    }
+
+    /** On Android 13 and later, the notification (with its Stop) needs a permission: asked for once, the first
+     * time it records; without it, the recording goes on all the same. */
+    private fun askNotifications() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return
+        if (prefs.getBoolean("asked_notifications", false)) return
+        prefs.edit().putBoolean("asked_notifications", true).apply()
+        requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), ASK_NOTIFICATIONS)
+    }
+
+    // --- la configuración
+
+    private fun save(v: Settings) = prefs.edit().putString("settings", Store.toJson(v).toString()).apply()
+
+    /** Applies NEW: saves it, and the meters listen again with it. */
+    fun change(new: Settings) {
+        val v = new.validated()
+        if (v == s) return
+        s = v
+        save(v)
+        if (!Engine.recording) {
+            Engine.stopMonitor()
+            if (hasMic() && framing) listen()
+        }
+        showState()
+        showSlow()
+    }
+
+    private fun openSettings() {
+        if (Engine.recording) {
+            Toast.makeText(this, R.string.stop_first, Toast.LENGTH_SHORT).show()
+            return
+        }
+        Dialogs.settings(this, s) { change(it) }
+    }
+
+    private fun openRecordings() = startActivity(Intent(this, RecordingsActivity::class.java))
+
+    // --- el menú
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menu.add(0, MENU_RECORDINGS, 0, R.string.recordings)
+        menu.add(0, MENU_SETTINGS, 1, R.string.menu_settings)
+        menu.add(0, MENU_LICENCES, 2, R.string.menu_licences)
+        menu.add(0, MENU_ABOUT, 3, R.string.menu_about)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        when (item.itemId) {
+            MENU_RECORDINGS -> openRecordings()
+            MENU_SETTINGS -> openSettings()
+            MENU_LICENCES -> Dialogs.licences(this)
+            MENU_ABOUT -> Dialogs.about(this)
+            else -> return super.onOptionsItemSelected(item)
+        }
+        return true
+    }
+
+    // Con un teclado: el espacio graba o para, y la P pausa
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val code = event.keyCode
+        if ((code == KeyEvent.KEYCODE_SPACE || code == KeyEvent.KEYCODE_P) && !event.isCtrlPressed && !event.isAltPressed) {
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                if (code == KeyEvent.KEYCODE_SPACE) toggle() else if (Engine.recording) Engine.pause(this, !Engine.paused)
+            }
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    // --- la pantalla
+
+    /** The buttons, the screen kept on, and the message of a recording that ended. */
+    private fun showState() {
+        val recording = Engine.recording
+        recordButton.setImageResource(if (recording) R.drawable.ic_stop else R.drawable.ic_record)
+        recordButton.contentDescription = getString(if (recording) R.string.stop else R.string.record)
+        recordButton.tooltipText = recordButton.contentDescription
+        pauseButton.isEnabled = recording
+        pauseButton.text = getString(if (Engine.paused) R.string.resume else R.string.pause)
+        timeText.alpha = if (recording) 1f else 0.4f
+        if (s.keepScreenOn && recording) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        Engine.message?.let {
+            statusText.text = it
+            Engine.message = null
+        }
+        meters.setChannels((Engine.recorder?.settings ?: s).channels)
+        if (!recording) timeText.text = clock(0)
+        formatText.text = Text.line(this, Engine.recorder?.settings ?: Inputs.fit(this, s))
+    }
+
+    /** "0:00:00" for SECONDS. */
+    private fun clock(seconds: Long) =
+        String.format(Locale.ROOT, "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
+
+    /** What changes slowly: the size and the space left, the input and the notes. */
+    private fun showSlow() {
+        val r = Engine.recorder
+        val used = r?.settings ?: Inputs.fit(this, s)
+        val free = try { StatFs(Environment.getExternalStorageDirectory().path).availableBytes } catch (_: Exception) { -1L }
+        val left = if (free >= 0) {
+            val seconds = free / used.pcm.bytesPerSecond
+            // (FLAC ocupa menos: el tiempo es «por lo menos»)
+            getString(if (used.format == "flac") R.string.left_at_least else R.string.left_about, Names.duration(seconds))
+        } else ""
+        sizeText.text = if (Engine.recording && r != null) {
+            Names.size(r.frames * r.pcm.frameBytes, comma).let { if (used.format == "flac") "≤ $it" else it } + " · " + left
+        } else left
+        inputText.text = Text.input(this, used, r?.report)
+        val notes = Text.notes(this, used, r).toMutableList()
+        if (s.device.isNotEmpty() && Inputs.find(this, s.device) == null) {
+            notes.add(0, getString(R.string.note_missing_input) to true)
+        }
+        val b = SpannableStringBuilder()
+        for ((text, warning) in notes) {
+            if (b.isNotEmpty()) b.append('\n')
+            val start = b.length
+            b.append(if (warning) "⚠ $text" else text)
+            if (warning) b.setSpan(ForegroundColorSpan(Palette.AMBER), start, b.length, 0)
+        }
+        notesText.text = b
+        notesText.visibility = if (b.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    private val frame = object : Choreographer.FrameCallback {
+        override fun doFrame(frameTimeNanos: Long) {
+            if (!framing) return
+            tick(frameTimeNanos)
+            Choreographer.getInstance().postFrameCallback(this)
+        }
+    }
+
+    private fun tick(now: Long) {
+        val dt = if (lastFrame == 0L) 0f else ((now - lastFrame) / 1e9f).coerceIn(0f, 0.5f)
+        lastFrame = now
+        val r = Engine.recorder
+        if (r == null) {
+            meters.show(null, null, dt)
+        } else {
+            val (levels, clips) = r.takeLevels()
+            meters.show(levels, clips, dt)
+            // El monitor que falla se cierra; la grabación la cierra el servicio
+            if (!Engine.recording && r.error != null) {
+                statusText.text = r.error
+                Engine.stopMonitor()
+            }
+        }
+        if (Engine.recording && r != null) timeText.text = clock(r.frames / r.pcm.rate)
+        // (lo lento, dos veces por segundo)
+        if (now - lastSlow > 500_000_000L) {
+            lastSlow = now
+            showSlow()
+        }
+    }
+}

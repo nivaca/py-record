@@ -1,0 +1,10 @@
+<!-- El icono de py-record (icons/py-record.svg) sin su cuadro de fondo: el punto rojo de grabar, con una onda que
+     lo atraviesa a los dos lados; reducido para que quepa en la zona segura del icono adaptable. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp"
+    android:viewportWidth="256" android:viewportHeight="256">
+    <group android:scaleX="0.62" android:scaleY="0.62" android:pivotX="128" android:pivotY="128">
+        <path android:strokeColor="#f3e6d8" android:strokeWidth="12" android:strokeLineCap="round"
+            android:pathData="M40,110V146M62,82V174M84,102V154M172,102V154M194,82V174M216,110V146" />
+        <path android:fillColor="#e53935" android:pathData="M94,128a34,34 0 1,0 68,0a34,34 0 1,0 -68,0z" />
+    </group>
+</vector>

@@ -1,0 +1,8 @@
+<!-- El botón de grabar: un círculo rojo, con la onda del toque encima -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#40FFFFFF">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/record" />
+        </shape>
+    </item>
+</ripple>

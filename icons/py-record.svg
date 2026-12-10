@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The icon of py-record: the red dot of a recorder, with a waveform passing through it on both sides. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="#1d2731"/>
+  <g stroke="#f3e6d8" stroke-width="12" stroke-linecap="round">
+    <line x1="40" y1="110" x2="40" y2="146"/>
+    <line x1="62" y1="82" x2="62" y2="174"/>
+    <line x1="84" y1="102" x2="84" y2="154"/>
+    <line x1="172" y1="102" x2="172" y2="154"/>
+    <line x1="194" y1="82" x2="194" y2="174"/>
+    <line x1="216" y1="110" x2="216" y2="146"/>
+  </g>
+  <circle cx="128" cy="128" r="34" fill="#e53935"/>
+</svg>

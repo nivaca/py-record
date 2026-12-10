@@ -1,0 +1,5 @@
+<resources>
+    <!-- el fondo del icono, y el rojo del botón de grabar -->
+    <color name="launcher_background">#1d2731</color>
+    <color name="record">#d32f2f</color>
+</resources>

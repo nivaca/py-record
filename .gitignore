@@ -1,0 +1,21 @@
+# Lo que hacen Gradle y Android Studio
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+captures/
+.cxx/
+# Las claves de firma
+*.jks
+*.keystore
+keystore.properties
+*~
+# Los APK firmados (los hace assembleRelease)
+dist/
+# Python (tools/)
+__pycache__/
+local-only/
+# Las copias de seguridad de la clave (por si quedan aquí)
+*-signing-key-backup/
