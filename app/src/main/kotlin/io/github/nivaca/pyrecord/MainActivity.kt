@@ -74,6 +74,9 @@ class MainActivity : Activity() {
     private lateinit var lastCard: View
     private lateinit var lastName: TextView
     private lateinit var lastDetails: TextView
+    private lateinit var emptyText: TextView
+    // true once the folder was read, so the empty line does not flash before
+    private var latestLoaded = false
     // la grabación más nueva, para su tarjeta (null: no hay ninguna)
     private var latest: Item? = null
 
@@ -128,6 +131,7 @@ class MainActivity : Activity() {
         lastCard = findViewById(R.id.last)
         lastName = findViewById(R.id.last_name)
         lastDetails = findViewById(R.id.last_details)
+        emptyText = findViewById(R.id.empty)
         findViewById<Button>(R.id.last_play).setOnClickListener { latest?.let { Actions.play(this, it) } }
         findViewById<Button>(R.id.last_share).setOnClickListener { latest?.let { Actions.share(this, listOf(it)) } }
         findViewById<Button>(R.id.last_rename).setOnClickListener { latest?.let { renameLatest(it) } }
@@ -202,6 +206,7 @@ class MainActivity : Activity() {
             val item = try { Library.latest(applicationContext, comma) } catch (_: Exception) { null }
             runOnUiThread {
                 latest = item
+                latestLoaded = true
                 showState()
             }
         }.start()
@@ -481,6 +486,8 @@ class MainActivity : Activity() {
         meters.visibility = if (recording || !s.metersOnlyRecording) View.VISIBLE else View.GONE
         val last = latest
         lastCard.visibility = if (!recording && last != null) View.VISIBLE else View.GONE
+        // Ninguna grabación aún: una línea que dice adónde irán
+        emptyText.visibility = if (!recording && latestLoaded && last == null) View.VISIBLE else View.GONE
         if (last != null) {
             lastName.text = last.name
             lastDetails.text = Actions.details(this, last)

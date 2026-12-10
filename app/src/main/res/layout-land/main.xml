@@ -119,6 +119,18 @@
                     android:layout_weight="1" />
 
                 <include layout="@layout/last_card" />
+
+                <!-- (sin ninguna grabación todavía: dónde irán) -->
+                <TextView
+                    android:id="@+id/empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:alpha="0.6"
+                    android:gravity="center"
+                    android:lineSpacingMultiplier="1.2"
+                    android:text="@string/no_recordings"
+                    android:textAppearance="@android:style/TextAppearance.DeviceDefault.Small"
+                    android:visibility="gone" />
             </LinearLayout>
 
             <LinearLayout
