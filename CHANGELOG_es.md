@@ -24,7 +24,13 @@ La primera versión.
   micrófono queda cerrado; un ajuste los deja escuchar antes, para colocar
   el teléfono.
 - Pausa, y grabación con la pantalla apagada, con una notificación.
+- Un «● GRABANDO» que late y un tiempo rojo mientras graba, una marca en
+  ámbar en la pausa; para parar hay que mantener pulsado el botón.
+- Los preajustes en un menú bajo la línea del formato; avisos cortos,
+  completos con un toque; la última grabación en el centro de la ventana,
+  con Reproducir, Cambiar el nombre y Compartir; unos ajustes más cortos,
+  en dos grupos.
 - Los archivos en Música/py-record, arreglados después de una caída; una
   lista para reproducirlos, cambiarles el nombre, compartirlos y borrarlos,
-  de uno en uno o varios a la vez.
+  de uno en uno o varios a la vez, con un reproductor al pie.
 - En inglés y en español; en vertical y en horizontal, clara y oscura.

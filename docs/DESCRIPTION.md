@@ -194,6 +194,32 @@ shows the preset's name before the format. For the voice presets the
 settings now know three lower rates, 16, 22.05 and 32 kHz, offered only
 where the input takes them.
 
+When all this worked, I went over the window once more as someone who
+records would use it, and changed ten things, one at a time. With the
+meters hidden before recording, the middle of the window was empty; it
+now holds a card with the last recording, and Play, Rename and Share,
+which also is what one wants right after a take. Recording had to be seen
+from across the room, so a red "● REC" pulses over the time, which turns
+red too, and a pause shows "❚❚ PAUSED" in amber; the Pause button is gone
+while nothing records. A single touch on the stop button ended a take,
+and a touch by mistake in the middle of a performance is easy, so stopping
+now asks to hold the button, with a vibration; Space and the
+notification still stop at once. The format line opens a menu of the
+presets, with the full settings at the end. The notes were whole
+sentences in a grey block; each is now a short line, ⓘ for information
+and ⚠ in amber for a problem, and a touch shows them in full. In the list
+a recording plays in a bar at the bottom instead of a dialog that covered
+everything, and the settings fall under two headings, Recording and App,
+with each help text behind an ⓘ, so that the dialog almost fits on one
+screen.
+
+Two small faults came up on the way. The first press of Space after the
+screen was touched did nothing: in touch mode Android gives the window
+only the release of that key, not the press, so the app now acts on the
+release when it did not see the press. And a selected row in the list had
+the theme's accent behind it, on which the text could not be read; it
+has now a pale blue in the light theme and a dark one in the dark.
+
 
 6. Recording with the screen off
 --------------------------------
@@ -284,14 +310,16 @@ with only 48 kHz offered for the emulator's microphone; a WAV recording
 with a pause, read by `ffprobe` as 24-bit stereo with its tags and the low
 byte of every sample at zero, from a 16-bit input; FLAC recordings tested
 by `flac` with their MD5; Pause, Resume and Stop from the notification;
-the app killed while recording and the file recovered; and the list, with
-playing, renaming and deleting. The emulator has no unprocessed source and
+the app killed while recording and the file recovered; the list, with
+the player bar, renaming and deleting; and each of the ten changes to the
+window (a tap that does not stop, a hold that does, the preset menu, the
+notes in full, the card after a take, renaming from it). The emulator has no unprocessed source and
 no real microphone, so the app was then tried on a phone, a Moto g55 with
 Android 16. Android's own report of the recording showed no effect at all
 and no conversion of the sample rate; the microphone gives 16 bits, and
 its two channels are one (stage 4). A USB interface is still to be tried.
 
 Without the texts of `LICENSES/`, the documentation and Gradle's wrapper,
-py-record has 67 files of its own (code, layouts, texts, build files, the
-store texts, tests and tools) with about 7,400 lines: 3,450 of Kotlin in
-the app, 850 in its tests and 2,090 in the tools.
+py-record has 70 files of its own (code, layouts, texts, build files, the
+store texts, tests and tools) with about 7,950 lines: 3,800 of Kotlin in
+the app, 860 in its tests and 2,090 in the tools.

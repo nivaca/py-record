@@ -77,6 +77,17 @@ What it does
   use, the input's own format, any effect that is on or that was turned
   off, and a warning if Android converts the sample rate, silences the
   input (a call), or if the storage could not keep up.
+- A clear mark of the state: a pulsing red "● REC" over a red time while
+  recording, an amber "❚❚ PAUSED" while paused. Pause shows only while
+  recording.
+- A touch starts recording; stopping asks to hold the button, so that a
+  take is not cut by a touch in the wrong place. Space and the
+  notification's Stop still stop at once.
+- A touch on the format line opens the presets; the notes under it are
+  short lines (ⓘ for information, ⚠ in amber for a problem), and a touch
+  shows them in full.
+- While nothing records, the middle of the window shows the last
+  recording, with Play, Rename and Share.
 - Pause and resume within the same file.
 - It keeps recording with the screen off or the app left, with a
   notification that shows the time and has Pause and Stop. Swiping the app
@@ -87,8 +98,9 @@ What it does
   written again every two seconds; if the phone or the app fails, the
   recording is mended and kept the next time the app opens.
 - A list of the recordings, with their length, size and format, to play,
-  rename, share and delete them; a long touch starts selecting several, to
-  share or delete them together.
+  rename, share and delete them; a recording plays in a bar at the bottom
+  of the list, and a long touch starts selecting several, to share or
+  delete them together.
 - With a keyboard, Space records and stops, and P pauses.
 - In English and Spanish, as the phone is set (or as chosen in Settings, on
   Android 13 and later). Portrait and landscape, light and dark.

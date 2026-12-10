@@ -7,6 +7,7 @@
 <li>No digital gain, no normalising, no limiter, no compression.</li>
 <li>Level meters in dBFS, with peak hold and a clip warning that stays until it is seen.</li>
 <li>What Android really does: the input's own format, a sample rate converted, an effect still on, an input silenced by a call.</li>
+<li>A clear mark while recording or paused; stopping asks to hold the button, so a stray touch does not end a take.</li>
 <li>Pause and resume in the same file; recording with the screen off, with a notification.</li>
 <li>Files in Music/py-record, named by date and time, mended after a crash.</li>
 <li>A list of the recordings to play, rename, share and delete them, one or several at a time.</li>

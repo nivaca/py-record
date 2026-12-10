@@ -10,7 +10,7 @@ De ahí salieron los demás requisitos: elegir la entrada (el micrófono del tel
 
 ## Diseño
 
-Lo componen unos pocos módulos en Kotlin. `Recorder` abre la entrada con `AudioRecord`, apaga los efectos y lee las muestras en un hilo de prioridad de audio; otro hilo las escribe, para que una memoria lenta no retrase la lectura. `Wav` y `Flac` escriben los archivos sobre una interfaz mínima, `Sink`, que en el teléfono es el descriptor del MediaStore y en las pruebas un archivo temporal. `Samples` mide los picos y convierte a enteros para FLAC. `Engine` es el grabador único de la app, y `RecordService`, un servicio en primer plano de tipo micrófono, lo mantiene vivo. `Presets` tiene los preajustes; `Library` guarda y lista los archivos; `Inputs` sabe qué entradas hay y qué admiten; `MainActivity`, `MeterView`, `Dialogs` y `RecordingsActivity` son la interfaz.
+Lo componen unos pocos módulos en Kotlin. `Recorder` abre la entrada con `AudioRecord`, apaga los efectos y lee las muestras en un hilo de prioridad de audio; otro hilo las escribe, para que una memoria lenta no retrase la lectura. `Wav` y `Flac` escriben los archivos sobre una interfaz mínima, `Sink`, que en el teléfono es el descriptor del MediaStore y en las pruebas un archivo temporal. `Samples` mide los picos y convierte a enteros para FLAC. `Engine` es el grabador único de la app, y `RecordService`, un servicio en primer plano de tipo micrófono, lo mantiene vivo. `Presets` tiene los preajustes; `Library` guarda y lista los archivos; `Actions` reproduce, renombra y comparte una grabación, desde la lista o desde la ventana; `Inputs` sabe qué entradas hay y qué admiten; `MainActivity`, `MeterView`, `Dialogs` y `RecordingsActivity` son la interfaz.
 
 La decisión principal fue la fuente: `UNPROCESSED`, que Android define sin ningún procesamiento, donde el teléfono la tiene, y si no `VOICE_RECOGNITION`, que por las reglas de Android no lleva ganancia automática. En las dos se crean sobre la sesión de grabación los tres efectos que Android deja tocar y se apagan. No hay ganancia digital, normalización, dither ni limitador en ninguna parte.
 
@@ -20,7 +20,7 @@ Para no elegir la frecuencia, la profundidad y los canales uno por uno, los ajus
 
 ## Implementación
 
-Está escrito en Kotlin, sin AndroidX ni código nativo; lleva solo la biblioteca estándar de Kotlin. Son unas 3.450 líneas en la app, 850 en sus pruebas y 2.090 en las herramientas.
+Está escrito en Kotlin, sin AndroidX ni código nativo; lleva solo la biblioteca estándar de Kotlin. Son unas 3.800 líneas en la app, 860 en sus pruebas y 2.090 en las herramientas.
 
 ### El WAV
 
@@ -38,11 +38,15 @@ Mientras se graba, el archivo está pendiente en el MediaStore. Si la app o el t
 
 Una barra por canal en dBFS, de −60 a 0, que sube al instante y baja despacio, con marca del pico y un recuadro con el pico más alto, que dice CLIP en rojo hasta que se tocan. De fábrica solo se muestran mientras graba, y antes el micrófono queda cerrado; un ajuste los deja escuchar también antes, para colocar el teléfono.
 
+### La ventana
+
+Mientras graba, un «● GRABANDO» rojo late sobre el tiempo, también rojo; en la pausa, «❚❚ EN PAUSA» en ámbar, y el botón Pausa solo aparece entonces. Grabar pide un toque; parar, mantener pulsado el botón, porque un toque por error en medio de una interpretación es fácil (el espacio y la notificación paran enseguida). Sin grabar, el centro muestra la última grabación con Reproducir, Cambiar el nombre y Compartir. La línea del formato abre un menú con los preajustes. Los avisos son líneas cortas, ⓘ o ⚠ en ámbar, y un toque los muestra completos. En la lista, cada grabación suena en una barra al pie. Un detalle de Android: tras tocar la pantalla, la ventana recibe solo la liberación de la primera tecla, así que la app actúa sobre ella si no vio la pulsación.
+
 ## Validación
 
 Hay 39 pruebas en Kotlin, en la JVM, y 20 en Python. Las del WAV revisan la cabecera de cada formato, las muestras byte por byte, el byte de relleno, el bloque INFO, el paso a RF64 y el arreglo de un archivo cortado; si `ffprobe` está instalado, lee cada archivo. Las de FLAC comprueban, con un decodificador propio de las pruebas y con el programa `flac` de referencia, que cada archivo se decodifica en las mismas muestras, con su total y su MD5: ruido al tope, un seno, silencio, bits desperdiciados, estéreo correlacionado, bloques finales cortos, frecuencias sin código propio; y que un archivo cortado en cuatro lugares se arregla. Otras revisan los medidores, la configuración, los preajustes, los nombres y las etiquetas, que cada texto tenga su español y que las licencias coincidan. Las de Python revisan las herramientas de publicación. `tools/test.sh` corre todas a la vez.
 
-La app se probó también en el emulador de Android 16: la ventana en vertical y en horizontal, clara y oscura, en inglés y en español; los medidores antes de grabar; los ajustes; una grabación WAV con pausa, leída por `ffprobe`; grabaciones FLAC comprobadas por `flac` con su MD5; Pausa, Seguir y Parar desde la notificación; la app matada a media grabación y el archivo recuperado; la lista, con reproducción, cambio de nombre, y selección de varias grabaciones para compartirlas o borrarlas juntas. El emulador no tiene fuente sin procesar ni micrófono real, así que la app se probó luego en un Moto g55 (Android 16): Android confirmó que la grabación no lleva ningún efecto ni conversión de frecuencia, que el micrófono da 16 bits y que sus «dos canales» son uno solo copiado. Queda por probar con una interfaz USB.
+La app se probó también en el emulador de Android 16: la ventana en vertical y en horizontal, clara y oscura, en inglés y en español; los medidores antes de grabar; los ajustes; una grabación WAV con pausa, leída por `ffprobe`; grabaciones FLAC comprobadas por `flac` con su MD5; Pausa, Seguir y Parar desde la notificación; la app matada a media grabación y el archivo recuperado; la lista, con su reproductor, cambio de nombre, y selección de varias grabaciones para compartirlas o borrarlas juntas; y cada cambio de la ventana (el toque que no para, la pulsación larga que sí, el menú de preajustes, los avisos completos, la tarjeta tras una toma). El emulador no tiene fuente sin procesar ni micrófono real, así que la app se probó luego en un Moto g55 (Android 16): Android confirmó que la grabación no lleva ningún efecto ni conversión de frecuencia, que el micrófono da 16 bits y que sus «dos canales» son uno solo copiado. Queda por probar con una interfaz USB.
 
 ## Plataforma
 

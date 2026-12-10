@@ -21,6 +21,12 @@ The first version.
 - The meters show only while recording, so the microphone stays closed
   before; a setting lets them listen before, to place the phone.
 - Pause, and recording with the screen off, with a notification.
+- A pulsing "● REC" and a red time while recording, an amber mark while
+  paused; stopping asks to hold the button.
+- The presets in a menu under the format line; short notes, in full on a
+  touch; the last recording in the middle of the window, with Play,
+  Rename and Share; a shorter settings dialog, in two groups.
 - The files in Music/py-record, mended after a crash; a list to play,
-  rename, share and delete them, one or several at a time.
+  rename, share and delete them, one or several at a time, with a player
+  at the bottom.
 - In English and Spanish; portrait and landscape, light and dark.

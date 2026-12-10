@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /*
  * La ventana de py-record: arriba el tiempo grabado y lo que ocupa (o el
- * espacio que queda), en el centro los medidores, debajo el formato, la
- * entrada y los avisos de lo que Android hace con el sonido, y abajo los
- * botones Pausa, Grabar/Parar y Grabaciones.
+ * espacio que queda), en el centro los medidores y, sin grabar, la tarjeta
+ * de la última grabación; debajo el formato (un toque abre los preajustes),
+ * la entrada y los avisos de lo que Android hace con el sonido, y abajo los
+ * botones Pausa, Grabar/Parar (parar pide mantenerlo pulsado) y Grabaciones.
  *
- * Con la ventana a la vista y sin grabar, los medidores escuchan la entrada
- * (sin escribir nada), para colocar el teléfono o ajustar la ganancia de una
- * interfaz antes de grabar. La grabación es de Engine y de su servicio, no
- * de la ventana: sigue con la pantalla apagada o fuera de la app.
+ * Sin grabar, los medidores escuchan la entrada solo si el ajuste lo pide
+ * (sin escribir nada), para colocar el teléfono antes de grabar. La
+ * grabación es de Engine y de su servicio, no de la ventana: sigue con la
+ * pantalla apagada o fuera de la app.
  */
 package io.github.nivaca.pyrecord
 

@@ -82,6 +82,17 @@ Qué hace
   fuente en uso, el formato propio de la entrada, los efectos activos o
   apagados, y un aviso si Android convierte la frecuencia, silencia la
   entrada (una llamada), o si la memoria no da abasto.
+- Una marca clara del estado: «● GRABANDO» en rojo, que late, sobre un
+  tiempo rojo mientras graba, y «❚❚ EN PAUSA» en ámbar en la pausa. Pausa
+  solo aparece mientras graba.
+- Un toque empieza a grabar; para parar hay que mantener pulsado el botón,
+  y así un toque en mal sitio no corta una toma. El espacio y el Parar de
+  la notificación siguen parando enseguida.
+- Un toque en la línea del formato abre los preajustes; los avisos de
+  debajo son líneas cortas (ⓘ si informan, ⚠ en ámbar si hay un problema),
+  y un toque los muestra completos.
+- Sin grabar, el centro de la ventana muestra la última grabación, con
+  Reproducir, Cambiar el nombre y Compartir.
 - Pausa y reanudación dentro del mismo archivo.
 - Sigue grabando con la pantalla apagada o fuera de la app, con una
   notificación que muestra el tiempo y tiene Pausa y Parar. Quitar la app
@@ -92,9 +103,9 @@ Qué hace
   cada dos segundos; si el teléfono o la app fallan, la grabación se
   arregla y se conserva la próxima vez que se abre la app.
 - Una lista de las grabaciones, con su duración, su tamaño y su formato,
-  para reproducirlas, cambiarles el nombre, compartirlas y borrarlas; un
-  toque largo empieza a seleccionar varias, para compartirlas o borrarlas
-  juntas.
+  para reproducirlas, cambiarles el nombre, compartirlas y borrarlas; cada
+  una suena en una barra al pie de la lista, y un toque largo empieza a
+  seleccionar varias, para compartirlas o borrarlas juntas.
 - Con un teclado, el espacio graba y para, y la P pausa.
 - En inglés y en español, según el teléfono (o según se elija en Ajustes,
   en Android 13 y posteriores). En vertical y en horizontal, clara y

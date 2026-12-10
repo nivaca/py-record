@@ -7,6 +7,7 @@
 <li>Sin ganancia digital, sin normalización, sin limitador, sin compresión.</li>
 <li>Medidores de nivel en dBFS, con marca del pico y un aviso de saturación que se queda hasta que se ve.</li>
 <li>Lo que Android hace de verdad: el formato propio de la entrada, una frecuencia convertida, un efecto que sigue activo, una entrada silenciada por una llamada.</li>
+<li>Una marca clara mientras graba o en pausa; para parar hay que mantener pulsado el botón, y un toque perdido no acaba una toma.</li>
 <li>Pausa y reanudación en el mismo archivo; grabación con la pantalla apagada, con una notificación.</li>
 <li>Archivos en Música/py-record, con su fecha y hora por nombre, arreglados después de una caída.</li>
 <li>Una lista de las grabaciones para reproducirlas, cambiarles el nombre, compartirlas y borrarlas, una o varias a la vez.</li>
