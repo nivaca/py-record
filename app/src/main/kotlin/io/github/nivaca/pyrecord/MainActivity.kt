@@ -347,6 +347,8 @@ class MainActivity : Activity() {
         recordButton.contentDescription = getString(if (recording) R.string.stop else R.string.record)
         recordButton.tooltipText = recordButton.contentDescription
         pauseButton.isEnabled = recording
+        // Pausa solo existe mientras se graba (invisible, sin mover los otros botones)
+        pauseButton.visibility = if (recording) View.VISIBLE else View.INVISIBLE
         pauseButton.text = getString(if (Engine.paused) R.string.resume else R.string.pause)
         timeText.alpha = if (recording) 1f else 0.4f
         if (s.keepScreenOn && recording) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
