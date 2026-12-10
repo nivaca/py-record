@@ -21,6 +21,17 @@ frecuencia y Android la convierte, si algún efecto sigue activo, si el
 teléfono no tiene entrada sin procesar.
 
 
+Capturas de pantalla
+--------------------
+
+<p>
+<a href="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="200" alt="Grabando, con los niveles y los avisos"></a>
+<a href="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="200" alt="La ventana, con la última grabación"></a>
+<a href="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="200" alt="Las grabaciones, una sonando"></a>
+<a href="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="200" alt="Los ajustes"></a>
+</p>
+
+
 Instalación
 -----------
 
@@ -186,8 +197,9 @@ de etiquetar, correrlo otra vez publica lo que falte.
 F-Droid
 -------
 
-La descripción, el icono y las notas de cada versión para F-Droid están en
-`fastlane/metadata/android/` (en inglés y en español). La receta de
+La descripción, el icono, las capturas y las notas de cada versión para
+F-Droid están en `fastlane/metadata/android/` (en inglés y en español;
+las capturas, en inglés). La receta de
 compilación para el repositorio de F-Droid es
 `fdroid/io.github.nivaca.pyrecord.yml`: compila la etiqueta `vVERSIÓN`
 desde la carpeta `app` y encuentra las versiones nuevas por sus etiquetas.

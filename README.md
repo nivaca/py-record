@@ -19,6 +19,17 @@ another sample rate and Android converts it, if some effect is still on, if
 the phone has no unprocessed input at all.
 
 
+Screenshots
+-----------
+
+<p>
+<a href="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="200" alt="Recording, with the levels and the notes"></a>
+<a href="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="200" alt="The window, with the last recording"></a>
+<a href="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="200" alt="The recordings, one of them playing"></a>
+<a href="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="200" alt="The settings"></a>
+</p>
+
+
 Installing
 ----------
 
@@ -180,8 +191,9 @@ publishes what is missing.
 F-Droid
 -------
 
-The description, the icon and the notes of each version for F-Droid are in
-`fastlane/metadata/android/` (in English and Spanish). The build recipe for
+The description, the icon, the screenshots and the notes of each version
+for F-Droid are in `fastlane/metadata/android/` (in English and Spanish;
+the screenshots in English). The build recipe for
 F-Droid's own repository is `fdroid/io.github.nivaca.pyrecord.yml`: it
 builds the tag `vVERSION` from the folder `app`, and finds new versions by
 their tags. `tools/check_reproducible.py [VERSION]` checks, as F-Droid
