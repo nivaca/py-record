@@ -3,7 +3,7 @@
 All notable changes to py-record, a recorder of music for Android. The
 source is on [GitHub](https://github.com/nivaca/py-record).
 
-## Unreleased
+## 1.0 — 2026-12-09
 
 The first version.
 

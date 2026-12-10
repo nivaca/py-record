@@ -1,0 +1,3 @@
+The first version.
+• Records music from the phone's microphone, or from a USB, headset or line input, with no effects, no automatic gain and no compression or limiting: the unprocessed source where the phone has it, and the automatic gain, noise suppressor and echo canceller turned off.
+• WAV (16-bit, 24-bit or 32-bit float, RF64 past 4 GB) or lossless FLAC (16 or 24 bits), at the sample rates and channels the input takes.

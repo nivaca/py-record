@@ -3,7 +3,7 @@
 Los cambios de py-record, una grabadora de música para Android. El código
 está en [GitHub](https://github.com/nivaca/py-record).
 
-## Sin publicar
+## 1.0 — 2026-12-09
 
 La primera versión.
 
