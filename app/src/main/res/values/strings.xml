@@ -34,6 +34,7 @@
     <string name="note_effects">Android says these effects are on: %1$s.</string>
     <string name="note_stuck">These effects would not turn off: %1$s.</string>
     <string name="note_turned_off">Turned off: %1$s.</string>
+    <string name="note_same_channels">Both channels are the same: this input is mono, and recording in mono loses nothing.</string>
     <string name="note_no_unprocessed">This phone has no unprocessed source; the voice-recognition source is used, which has no automatic gain.</string>
     <string name="note_bluetooth">A Bluetooth microphone gives phone-call quality at most.</string>
     <string name="note_silenced">Android silenced the input (another app or a call is using it).</string>

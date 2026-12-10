@@ -14,7 +14,8 @@ The first version.
 - WAV (16-bit, 24-bit or 32-bit float, RF64 past 4 GB) or lossless FLAC
   (16 or 24 bits), at the sample rates and channels the input takes.
 - Level meters with peak hold and a clip warning, and what Android really
-  does with the sound (its own format, a sample rate converted, effects).
+  does with the sound (its own format, a sample rate converted, effects,
+  two channels that are really one microphone).
 - Pause, and recording with the screen off, with a notification.
 - The files in Music/py-record, mended after a crash; a list to play,
   rename, share and delete them.

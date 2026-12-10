@@ -53,6 +53,25 @@ object Samples {
         }
     }
 
+    /** Whether the first two channels of B are the same, byte for byte: true or false, or null if B is all
+     * zeros (silence says nothing) or has one channel. B itself is not moved. */
+    fun sameChannels(b: ByteBuffer, pcm: Pcm): Boolean? {
+        if (pcm.channels < 2) return null
+        val frames = b.remaining() / pcm.frameBytes
+        var at = b.position()
+        var sound = false
+        for (f in 0 until frames) {
+            // byte a byte: vale igual para enteros y para coma flotante
+            for (i in 0 until pcm.bytes) {
+                val l = b.get(at + i)
+                if (l != b.get(at + pcm.bytes + i)) return false
+                if (l.toInt() != 0) sound = true
+            }
+            at += pcm.frameBytes
+        }
+        return if (sound) true else null
+    }
+
     /** The integer samples in B (16-bit or 24-bit, little-endian), interleaved, into OUT; the frames read. */
     fun toInts(b: ByteBuffer, pcm: Pcm, out: IntArray): Int {
         val buf = b.duplicate().order(ByteOrder.LITTLE_ENDIAN)

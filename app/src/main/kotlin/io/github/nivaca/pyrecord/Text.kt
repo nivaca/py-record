@@ -79,6 +79,8 @@ object Text {
         if (report.deviceChannels in 1 until s.channels) {
             out += context.getString(R.string.note_channels, report.deviceChannels) to true
         }
+        // Dos canales idénticos: la entrada es mono, y el estéreo solo dobla el archivo
+        if (r.sameChannels && s.channels == 2) out += context.getString(R.string.note_same_channels) to false
         if (report.effects.isNotEmpty()) {
             out += context.getString(R.string.note_effects, report.effects.joinToString(", ")) to true
         }

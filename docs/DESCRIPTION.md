@@ -133,6 +133,16 @@ gives 16 bits and the file has 24 (nothing is lost, but it is good to
 know), the effects that were on and were turned off, those that would not
 turn off.
 
+The first trial on a real phone, a Moto g55, added one more note. Android
+reported a stereo input, and the meters always showed the same level on
+both channels. A few seconds of recording, compared sample by sample, gave
+the answer: the two channels were one microphone, copied, identical to the
+last bit except in the first twenty milliseconds, where they differed by
+one step while the input settled. Android has no way to say this, so
+py-record now compares the channels itself, after the first quarter
+second, and if they are the same for three seconds of sound, it says that
+the input is mono and that recording in mono loses nothing.
+
 For the same reason the settings offer, for each input, only the sample
 rates and channel counts it says it takes (`AudioDeviceInfo`), and the
 first start chooses the highest rate of the phone's microphone, 24 bits
@@ -222,7 +232,7 @@ signing key of the APK is new, made for this app.
 Testing
 -------
 
-There are 36 tests in Kotlin, run on the JVM, and 20 in Python. Those of
+There are 37 tests in Kotlin, run on the JVM, and 20 in Python. Those of
 the WAV files check the header of each format, the samples written byte
 for byte, the pad byte after odd data, the INFO chunk, the passage to RF64
 (with a lowered limit, to avoid writing 4 GB), and the mending of a file
@@ -232,7 +242,8 @@ reference `flac`, that every file decodes to the same samples, with the
 right total and MD5, in the cases told in stage 3; that the compression is
 real; that the tags are written; that STREAMINFO gives the frames written
 so far; and that a file cut at four places is mended to its last whole
-frame. Others check the meters (the peak of each channel, the clip exactly
+frame. Others check the meters (the peak of each channel, two channels told
+apart by one step, the clip exactly
 at full scale and not before, 24-bit signs, decibels), the settings and
 their JSON, the names and tags, that every text has its Spanish with the
 same parts to fill in, and that the licences of the app and of the

@@ -32,6 +32,7 @@
     <string name="note_effects">Android dice que estos efectos están activos: %1$s.</string>
     <string name="note_stuck">Estos efectos no se dejaron apagar: %1$s.</string>
     <string name="note_turned_off">Apagados: %1$s.</string>
+    <string name="note_same_channels">Los dos canales son iguales: esta entrada es mono, y grabar en mono no pierde nada.</string>
     <string name="note_no_unprocessed">Este teléfono no tiene fuente sin procesar; se usa la de reconocimiento de voz, que no tiene ganancia automática.</string>
     <string name="note_bluetooth">Un micrófono Bluetooth da, como mucho, calidad de llamada.</string>
     <string name="note_silenced">Android silenció la entrada (la está usando otra app o una llamada).</string>

@@ -69,6 +69,26 @@ class SamplesTest {
         assertTrue(clips[0])
     }
 
+    // Los dos canales iguales, distintos por un paso, o en silencio
+    @Test fun sameChannels() {
+        val stereo = Pcm(48000, "24", 2)
+        val b = buf(4 * 6)
+        for (v in listOf(5, -300, 8388607, -8388608)) { put24(b, v); put24(b, v) }
+        b.flip()
+        assertEquals(true, Samples.sameChannels(b, stereo))
+        assertEquals(0, b.position())
+        // one step apart in a single frame is enough to tell them apart
+        b.put(b.limit() - 3, 0x01.toByte())
+        assertEquals(false, Samples.sameChannels(b, stereo))
+        assertEquals(null, Samples.sameChannels(buf(4 * 6), stereo))
+        assertEquals(null, Samples.sameChannels(buf(12), Pcm(48000, "24", 1)))
+        // coma flotante: se compara byte a byte igual
+        val f = buf(16)
+        f.putFloat(0.25f); f.putFloat(0.25f); f.putFloat(-0.5f); f.putFloat(-0.5f)
+        f.flip()
+        assertEquals(true, Samples.sameChannels(f, Pcm(48000, "32f", 2)))
+    }
+
     @Test fun decibels() {
         assertEquals(0f, Samples.db(1f), 1e-4f)
         assertEquals(-6.0206f, Samples.db(0.5f), 1e-3f)

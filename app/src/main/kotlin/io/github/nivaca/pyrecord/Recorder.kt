@@ -129,10 +129,32 @@ class Recorder(
     @Volatile var frames = 0L
         private set
 
+    /** True once the two channels were the same for a few seconds of sound: the input is mono. */
+    @Volatile var sameChannels = false
+        private set
+    // Cuadros leídos, y cuadros con sonido en que los canales fueron iguales
+    private var read = 0L
+    private var same = 0L
+    // Un solo bloque distinto basta: es estéreo de verdad
+    private var differ = false
+
     private val peaks = FloatArray(pcm.channels)
     private val clips = BooleanArray(pcm.channels)
     private var reader: Thread? = null
     private var writer: Thread? = null
+
+    /** Compares the channels of a block just read. The first quarter second is left out: some phones (the
+     * Moto g55) differ there by one step, while the input settles, and are identical after. */
+    private fun compare(block: ByteBuffer) {
+        val frames = block.remaining() / pcm.frameBytes
+        read += frames
+        if (differ || pcm.channels != 2 || read <= pcm.rate / 4) return
+        when (Samples.sameChannels(block, pcm)) {
+            false -> { differ = true; sameChannels = false }
+            true -> { same += frames; if (same >= 3L * pcm.rate) sameChannels = true }
+            null -> {}
+        }
+    }
 
     /** The loudest level of each channel since the last call (0 to 1), and whether any clipped. */
     fun takeLevels(): Pair<FloatArray, BooleanArray> = synchronized(peaks) {
@@ -250,6 +272,7 @@ class Recorder(
             }
             into.position(0).limit(n - n % pcm.frameBytes)
             synchronized(peaks) { Samples.measure(into, pcm, peaks, clips) }
+            compare(into)
             if (encoder != null && !paused) {
                 if (b != null) waiting.put(b) else lost += n / pcm.frameBytes
             } else if (b != null) {
