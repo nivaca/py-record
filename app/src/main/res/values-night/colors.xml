@@ -1,0 +1,4 @@
+<resources>
+    <!-- el disco del botón de parar, en el tema oscuro -->
+    <color name="stop_fill">#2c3138</color>
+</resources>

@@ -326,7 +326,9 @@ class MainActivity : Activity() {
     /** The buttons, the screen kept on, and the message of a recording that ended. */
     private fun showState() {
         val recording = Engine.recording
-        recordButton.setImageResource(if (recording) R.drawable.ic_stop else R.drawable.ic_record)
+        // grabando: disco neutro con cuadrado rojo; si no, disco rojo con punto blanco
+        recordButton.setImageResource(if (recording) R.drawable.ic_stop_button else R.drawable.ic_record)
+        recordButton.setBackgroundResource(if (recording) R.drawable.bg_stop else R.drawable.bg_record)
         recordButton.contentDescription = getString(if (recording) R.string.stop else R.string.record)
         recordButton.tooltipText = recordButton.contentDescription
         pauseButton.isEnabled = recording
