@@ -284,6 +284,11 @@ only the public key, the release on GitHub, my F-Droid repository and
 Zenodo), the store notes from the changelog, and the F-Droid recipe. The
 signing key of the APK is new, made for this app.
 
+The first release, 1.0, came out on 9 December 2026: a new repository on
+GitHub, the APK and its signatures there, py-record added as the seventh
+app of my F-Droid repository, and the source of the tag on Zenodo, whose
+concept DOI, 10.5281/zenodo.25029231, leads always to the newest version.
+
 
 Testing
 -------

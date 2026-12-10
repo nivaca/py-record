@@ -45,6 +45,10 @@ repositorio `https://nivaca.codeberg.page/fdroid/repo`, cuya clave tiene la
 huella `E930B855E234BD2DE4F083D454DA0195549005D91A89309F9A3E5510D71E2E46`;
 la página <https://nivaca.codeberg.page/fdroid/> lo añade con un toque.
 
+Cada versión se guarda también en Zenodo, con el código y los mismos
+archivos firmados: [10.5281/zenodo.25029231](https://doi.org/10.5281/zenodo.25029231)
+(este DOI lleva siempre a la versión más nueva).
+
 
 Qué hace
 --------
