@@ -41,12 +41,59 @@ object Dialogs {
         return ScrollView(context).apply { addView(col) } to col
     }
 
-    private fun label(col: LinearLayout, text: String) {
+    private fun label(col: LinearLayout, text: String): TextView = TextView(col.context).apply {
+        this.text = text
+        setTextAppearance(android.R.style.TextAppearance_DeviceDefault_Medium)
+        setPadding(0, col.context.dp(12), 0, 0)
+        col.addView(this)
+    }
+
+    /** A heading over a group of settings, in the accent colour. */
+    private fun section(col: LinearLayout, text: String) {
         col.addView(TextView(col.context).apply {
-            this.text = text
-            setTextAppearance(android.R.style.TextAppearance_DeviceDefault_Medium)
-            setPadding(0, col.context.dp(12), 0, 0)
+            this.text = text.uppercase()
+            setTextAppearance(android.R.style.TextAppearance_DeviceDefault_Small)
+            val a = context.obtainStyledAttributes(intArrayOf(android.R.attr.colorAccent))
+            setTextColor(a.getColor(0, currentTextColor))
+            a.recycle()
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            letterSpacing = 0.08f
+            setPadding(0, col.context.dp(if (col.childCount == 0) 4 else 20), 0, 0)
         })
+    }
+
+    /** HELP stays hidden; an «ⓘ» after TRIGGER's text shows it or hides it again. */
+    private fun tip(trigger: TextView, help: TextView) {
+        help.visibility = View.GONE
+        trigger.text = trigger.text.toString() + "  ⓘ"
+        trigger.setOnClickListener {
+            help.visibility = if (help.visibility == View.GONE) View.VISIBLE else View.GONE
+        }
+    }
+
+    /** A box to tick, with its help behind an «ⓘ» at the end of the line. */
+    private fun checkBox(col: LinearLayout, text: String, checked: Boolean, helpText: String): CheckBox {
+        val context = col.context
+        val box = CheckBox(context).apply {
+            this.text = text
+            isChecked = checked
+        }
+        // (la «ⓘ» va aparte: un toque en el texto marca la casilla)
+        val mark = TextView(context).apply {
+            this.text = "ⓘ"
+            setTextAppearance(android.R.style.TextAppearance_DeviceDefault_Medium)
+            val pad = context.dp(12)
+            setPadding(pad, pad, 0, pad)
+        }
+        col.addView(LinearLayout(context).apply {
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            addView(box, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            addView(mark)
+        })
+        val help = help(col, helpText)
+        help.visibility = View.GONE
+        mark.setOnClickListener { help.visibility = if (help.visibility == View.GONE) View.VISIBLE else View.GONE }
+        return box
     }
 
     private fun help(col: LinearLayout, text: String): TextView = TextView(col.context).apply {
@@ -76,6 +123,7 @@ object Dialogs {
         fun str(id: Int) = activity.getString(id)
         val comma = activity.comma
 
+        section(col, str(R.string.section_recording))
         // El preajuste: «Personalizado» (clave vacía) y los cinco
         label(col, str(R.string.preset))
         val presetKeys = listOf("") + Presets.ALL.map { it.key }
@@ -85,7 +133,7 @@ object Dialogs {
         val presetHelp = help(col, "")
 
         // La entrada: automática, o una de las que hay ahora
-        label(col, str(R.string.input))
+        val inputLabel = label(col, str(R.string.input))
         val inputs = Inputs.list(activity)
         val keys = listOf("") + inputs.map { Inputs.key(it) }
         val inputBox = spinner(col)
@@ -94,24 +142,27 @@ object Dialogs {
         val missing = s.device.isNotEmpty() && s.device !in keys
         inputBox.fill(if (missing) inputLabels + str(R.string.input_not_connected) else inputLabels,
             if (missing) keys.size else keys.indexOf(s.device))
-        help(col, str(R.string.input_help))
+        tip(inputLabel, help(col, str(R.string.input_help)))
 
-        label(col, str(R.string.format))
+        val formatLabel = label(col, str(R.string.format))
         val formatBox = spinner(col)
         formatBox.fill(listOf(str(R.string.format_wav), str(R.string.format_flac)), Settings.FORMATS.indexOf(s.format))
-        help(col, str(R.string.format_help))
+        tip(formatLabel, help(col, str(R.string.format_help)))
 
-        label(col, str(R.string.sample_rate))
+        // Frecuencia, bits y canales: la ayuda solo con un toque en la «ⓘ»
+        val rateLabel = label(col, str(R.string.sample_rate))
         val rateBox = spinner(col)
         val rateHelp = help(col, "")
+        tip(rateLabel, rateHelp)
 
-        label(col, str(R.string.bit_depth))
+        val depthLabel = label(col, str(R.string.bit_depth))
         val depthBox = spinner(col)
         val depthHelp = help(col, "")
+        tip(depthLabel, depthHelp)
 
-        label(col, str(R.string.channels))
+        val channelLabel = label(col, str(R.string.channels))
         val channelBox = spinner(col)
-        help(col, str(R.string.channels_help))
+        tip(channelLabel, help(col, str(R.string.channels_help)))
 
         var rates = listOf<Int>()
         var depths = listOf<String>()
@@ -186,19 +237,11 @@ object Dialogs {
         channelBox.onPick { if (ready) checkPreset() }
         inputBox.post { ready = true }
 
-        val screen = CheckBox(activity).apply {
-            text = str(R.string.keep_screen_on)
-            isChecked = s.keepScreenOn
-            col.addView(this)
-        }
-        help(col, str(R.string.keep_screen_on_help))
-
-        val onlyRecording = CheckBox(activity).apply {
-            text = str(R.string.meters_only_recording)
-            isChecked = s.metersOnlyRecording
-            col.addView(this)
-        }
-        help(col, str(R.string.meters_only_recording_help))
+        // What only concerns the app, under a heading of its own
+        section(col, str(R.string.section_app))
+        val screen = checkBox(col, str(R.string.keep_screen_on), s.keepScreenOn, str(R.string.keep_screen_on_help))
+        val onlyRecording = checkBox(col, str(R.string.meters_only_recording), s.metersOnlyRecording,
+            str(R.string.meters_only_recording_help))
 
         // El idioma de esta app sola (Android 13 y posteriores); antes, el del sistema
         var languageBox: Spinner? = null

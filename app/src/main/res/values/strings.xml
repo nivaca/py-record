@@ -81,6 +81,8 @@
     <!-- The settings -->
     <string name="settings">Settings</string>
     <string name="rename_in_list">Rename it from Recordings: Android has to confirm it.</string>
+    <string name="section_recording">Recording</string>
+    <string name="section_app">App</string>
     <string name="last_recording">Last recording</string>
     <string name="more_settings">Settings…</string>
     <string name="hold_to_stop">Hold the button to stop</string>
