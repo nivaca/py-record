@@ -18,6 +18,7 @@ object Store {
         put("device", s.device)
         put("keep_screen_on", s.keepScreenOn)
         put("preset", s.preset)
+        put("meters_only_recording", s.metersOnlyRecording)
     }
 
     /** The settings in TEXT, each value that is missing or wrong at its default. */
@@ -35,6 +36,7 @@ object Store {
             format = str("format", d.format), rate = int("rate", d.rate), bits = str("bits", d.bits),
             channels = int("channels", d.channels), device = str("device", d.device),
             keepScreenOn = bool("keep_screen_on", d.keepScreenOn), preset = str("preset", d.preset),
+            metersOnlyRecording = bool("meters_only_recording", d.metersOnlyRecording),
         ).validated()
     }
 }

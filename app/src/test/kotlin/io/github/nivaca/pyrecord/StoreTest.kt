@@ -76,4 +76,13 @@ class StoreTest {
         assertEquals(1, Presets.find("hq_voice")!!.channels)
         assertEquals(2, Presets.find("music")!!.channels)
     }
+
+    // Los medidores solo al grabar: encendido de fábrica, y se guarda apagado
+    @Test fun metersOnlyRecording() {
+        assertTrue(Settings().metersOnlyRecording)
+        assertTrue(Store.fromJson("{}").metersOnlyRecording)
+        val off = Settings(metersOnlyRecording = false)
+        assertEquals(off, Store.fromJson(Store.toJson(off).toString()))
+        assertTrue(Store.fromJson("""{"meters_only_recording": 1}""").metersOnlyRecording)
+    }
 }

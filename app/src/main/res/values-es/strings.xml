@@ -96,6 +96,8 @@
     <string name="channels_help">El estéreo del teléfono pide que tenga dos micrófonos; mono usa uno.</string>
     <string name="keep_screen_on">Mantener la pantalla encendida mientras graba</string>
     <string name="keep_screen_on_help">Si está apagado, la grabación sigue igual con la pantalla apagada.</string>
+    <string name="meters_only_recording">Mostrar los niveles solo mientras graba</string>
+    <string name="meters_only_recording_help">Si está apagado, los medidores escuchan también antes de grabar, para colocar el teléfono, y Android muestra el micrófono en uso mientras la ventana está abierta.</string>
     <string name="language">Idioma</string>
     <string name="language_system">El del sistema</string>
 

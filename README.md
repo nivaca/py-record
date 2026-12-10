@@ -70,7 +70,9 @@ What it does
 - Level meters for each channel, in dBFS, with a mark of the peak, and
   the highest peak in a box beside them; if a sample reaches full scale,
   the box says CLIP in red and stays so until the meters are touched. The
-  meters work before recording too, to place the phone.
+  meters show only while recording, and the microphone stays closed
+  before; a setting lets them listen before recording too, to place the
+  phone.
 - What Android really does, under the meters: the input and the source in
   use, the input's own format, any effect that is on or that was turned
   off, and a warning if Android converts the sample rate, silences the

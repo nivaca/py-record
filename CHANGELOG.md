@@ -18,6 +18,8 @@ The first version.
   two channels that are really one microphone).
 - Five presets (HQ music, HQ voice, normal music, normal voice, LQ voice),
   fitted to what the input takes.
+- The meters show only while recording, so the microphone stays closed
+  before; a setting lets them listen before, to place the phone.
 - Pause, and recording with the screen off, with a notification.
 - The files in Music/py-record, mended after a crash; a list to play,
   rename, share and delete them, one or several at a time.

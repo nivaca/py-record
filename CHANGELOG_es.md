@@ -20,6 +20,9 @@ La primera versión.
   convertida, efectos, dos canales que son en realidad un solo micrófono).
 - Cinco preajustes (música HQ, voz HQ, música normal, voz normal, voz LQ),
   ajustados a lo que admite la entrada.
+- Los medidores se muestran solo mientras graba, así que antes el
+  micrófono queda cerrado; un ajuste los deja escuchar antes, para colocar
+  el teléfono.
 - Pausa, y grabación con la pantalla apagada, con una notificación.
 - Los archivos en Música/py-record, arreglados después de una caída; una
   lista para reproducirlos, cambiarles el nombre, compartirlos y borrarlos,

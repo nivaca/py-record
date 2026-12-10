@@ -75,8 +75,9 @@ Qué hace
 - Medidores de nivel por canal, en dBFS, con una marca del pico y el pico
   más alto en un recuadro al lado; si una muestra llega al tope, el
   recuadro dice CLIP en rojo y se queda así hasta que se tocan los
-  medidores. Los medidores funcionan también antes de grabar, para colocar
-  el teléfono.
+  medidores. Los medidores se muestran solo mientras graba, y antes el micrófono
+  queda cerrado; un ajuste los deja escuchar también antes de grabar,
+  para colocar el teléfono.
 - Lo que Android hace de verdad, debajo de los medidores: la entrada y la
   fuente en uso, el formato propio de la entrada, los efectos activos o
   apagados, y un aviso si Android convierte la frecuencia, silencia la

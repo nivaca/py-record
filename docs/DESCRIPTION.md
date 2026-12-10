@@ -164,9 +164,13 @@ from −60 to 0, green, amber from −12 and red from −3, which rises at once
 and falls slowly, with a mark of the peak that stays a moment, and a box
 with the highest peak; when a sample reaches full scale the box says CLIP
 in red and stays so until the meters are touched, since a clip that blinks
-for a tenth of a second is not seen. The meters also run before recording,
-with the window open, so that the phone can be placed; they let go of the
-microphone when the window is left.
+for a tenth of a second is not seen. At first the meters also ran before
+recording, with the window open, so that the phone could be placed. On the
+phone this meant that Android showed the microphone in use as soon as the
+app was opened, and the meters moved while nothing was being kept; so now,
+by default, they show only while recording, and before that the
+microphone is not opened at all. A setting brings back the meters before
+recording, for placing the phone.
 
 The emulator's microphone gave a signal of about −72 dBFS, below the bars.
 That showed that the box should say the true peak even under the floor of
@@ -255,7 +259,7 @@ signing key of the APK is new, made for this app.
 Testing
 -------
 
-There are 38 tests in Kotlin, run on the JVM, and 20 in Python. Those of
+There are 39 tests in Kotlin, run on the JVM, and 20 in Python. Those of
 the WAV files check the header of each format, the samples written byte
 for byte, the pad byte after odd data, the INFO chunk, the passage to RF64
 (with a lowered limit, to avoid writing 4 GB), and the mending of a file

@@ -210,9 +210,11 @@ class MainActivity : Activity() {
         }
     }
 
-    /** The meters listen to the input, if nothing records. */
+    /** The meters listen to the input, if nothing records (and the settings want it). */
     private fun listen() {
         if (Engine.recorder != null) return
+        // solo mientras se graba: el micrófono no se abre antes
+        if (s.metersOnlyRecording) return
         try {
             Engine.monitor(this, Inputs.fit(this, s))
         } catch (e: Exception) {
@@ -341,6 +343,8 @@ class MainActivity : Activity() {
             Engine.message = null
         }
         meters.setChannels((Engine.recorder?.settings ?: s).channels)
+        // Hidden, but keeping their place, when they only show while recording
+        meters.visibility = if (recording || !s.metersOnlyRecording) View.VISIBLE else View.INVISIBLE
         if (!recording) timeText.text = clock(0)
         formatText.text = Text.line(this, Engine.recorder?.settings ?: Inputs.fit(this, s))
     }

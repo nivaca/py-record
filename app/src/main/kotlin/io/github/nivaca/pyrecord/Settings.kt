@@ -19,6 +19,8 @@ data class Settings(
     // "" is the automatic choice; otherwise Inputs.key() of the chosen input
     val device: String = "",
     val keepScreenOn: Boolean = true,
+    // los medidores solo mientras se graba: antes, el micrófono queda cerrado
+    val metersOnlyRecording: Boolean = true,
     // the preset the values came from ("" when chosen by hand)
     val preset: String = "",
 ) {
@@ -46,6 +48,7 @@ data class Settings(
             channels = if (channels in CHANNELS) channels else good.channels,
             device = device,
             keepScreenOn = keepScreenOn,
+            metersOnlyRecording = metersOnlyRecording,
             preset = if (Presets.find(preset) != null) preset else "",
         )
     }
