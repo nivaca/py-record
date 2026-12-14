@@ -7,7 +7,7 @@ no effects, no automatic gain and no compression or limiting. Nicolas
 Vaughan made it in December 2026. It has no desktop version behind it, as
 my other Android apps have, but it was built in the same way as they are,
 and it took its build and its release tools from py-metronome for Android;
-the current one is 1.0. Here I explain how it was made, in nine stages.
+the current one is 1.1. Here I explain how it was made, in nine stages.
 
 py-record is free software, under the GNU General Public License, version
 3 or later. It carries only the Kotlin standard library (Apache License

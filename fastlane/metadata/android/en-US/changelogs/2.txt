@@ -1,0 +1,1 @@
+• Stopping with a long press is now a setting, off at first: by default a touch on the stop button stops again.

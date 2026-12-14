@@ -3,7 +3,7 @@
 Los cambios de py-record, una grabadora de música para Android. El código
 está en [GitHub](https://github.com/nivaca/py-record).
 
-## Sin publicar
+## 1.1 — 2026-12-13
 
 - Parar con una pulsación larga es ahora un ajuste, apagado de fábrica:
   de entrada, un toque en el botón de parar vuelve a parar.
