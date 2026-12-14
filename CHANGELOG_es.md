@@ -29,7 +29,7 @@ La primera versión.
   micrófono queda cerrado; un ajuste los deja escuchar antes, para colocar
   el teléfono.
 - Pausa, y grabación con la pantalla apagada, con una notificación.
-- Un «● GRABANDO» que late y un tiempo rojo mientras graba, una marca en
+- Un “● GRABANDO” que late y un tiempo rojo mientras graba, una marca en
   ámbar en la pausa; para parar hay que mantener pulsado el botón.
 - Los preajustes en un menú bajo la línea del formato; avisos cortos,
   completos con un toque; la última grabación en el centro de la ventana,

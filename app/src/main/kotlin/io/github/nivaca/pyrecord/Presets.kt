@@ -3,7 +3,7 @@
  * Los preajustes: cinco juegos de valores con nombre, para no tener que
  * elegir la frecuencia, la profundidad y los canales uno por uno. Todos
  * son FLAC, sin pérdida. Cada uno se ajusta a lo que la entrada admite de
- * verdad (Inputs.fit): «Música HQ» toma la frecuencia más alta de la
+ * verdad (Inputs.fit): “Música HQ” toma la frecuencia más alta de la
  * entrada, y una frecuencia que la entrada no tiene pasa a la más cercana.
  */
 package io.github.nivaca.pyrecord

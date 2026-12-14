@@ -3,7 +3,7 @@
  * Los medidores de nivel: una barra por canal, en dBFS de −60 a 0, que sube
  * al instante y baja despacio; una marca del pico, que se queda un momento;
  * y a la derecha, el pico más alto desde que se tocó el medidor, que se
- * vuelve «CLIP» en rojo si alguna muestra llegó al tope. El aviso se queda
+ * vuelve “CLIP” en rojo si alguna muestra llegó al tope. El aviso se queda
  * hasta que se toca, para que no pase sin verse.
  */
 package io.github.nivaca.pyrecord

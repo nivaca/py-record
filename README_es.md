@@ -97,8 +97,8 @@ Qué hace
   fuente en uso, el formato propio de la entrada, los efectos activos o
   apagados, y un aviso si Android convierte la frecuencia, silencia la
   entrada (una llamada), o si la memoria no da abasto.
-- Una marca clara del estado: «● GRABANDO» en rojo, que late, sobre un
-  tiempo rojo mientras graba, y «❚❚ EN PAUSA» en ámbar en la pausa. Pausa
+- Una marca clara del estado: “● GRABANDO” en rojo, que late, sobre un
+  tiempo rojo mientras graba, y “❚❚ EN PAUSA” en ámbar en la pausa. Pausa
   solo aparece mientras graba.
 - Un toque empieza a grabar y otro la para. Un ajuste (apagado de
   fábrica) hace que parar pida mantener pulsado el botón, y así un toque

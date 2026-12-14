@@ -4,7 +4,7 @@
  * MediaStore de Android: así las ven el explorador de archivos, otras apps y
  * el ordenador por USB, sin pedir permiso para escribir.
  *
- * Mientras se graba, el archivo está «pendiente» (oculto para los demás).
+ * Mientras se graba, el archivo está “pendiente” (oculto para los demás).
  * Al terminar se publica. Si la app o el teléfono se caen a media
  * grabación, el archivo sigue pendiente: recover() lo arregla (Wav.repair,
  * Flac.repair) y lo publica la próxima vez que se abre la app.

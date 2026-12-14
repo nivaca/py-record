@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /*
  * Los diálogos de la ventana: los ajustes (la entrada, el formato, la
- * frecuencia, la profundidad, los canales), las licencias y el «Acerca de».
+ * frecuencia, la profundidad, los canales), las licencias y el “Acerca de”.
  *
  * Los ajustes solo ofrecen lo que la entrada elegida dice admitir; al
  * cambiar de entrada o de formato, las listas se rehacen. Arriba va el
  * preajuste, que pone los demás valores; tocar uno a mano lo deja en
- * «Personalizado». Una ayuda breve
+ * “Personalizado”. Una ayuda breve
  * va escrita debajo de cada control.
  */
 package io.github.nivaca.pyrecord
@@ -62,7 +62,7 @@ object Dialogs {
         })
     }
 
-    /** HELP stays hidden; an «ⓘ» after TRIGGER's text shows it or hides it again. */
+    /** HELP stays hidden; an “ⓘ” after TRIGGER's text shows it or hides it again. */
     private fun tip(trigger: TextView, help: TextView) {
         help.visibility = View.GONE
         trigger.text = trigger.text.toString() + "  ⓘ"
@@ -71,14 +71,14 @@ object Dialogs {
         }
     }
 
-    /** A box to tick, with its help behind an «ⓘ» at the end of the line. */
+    /** A box to tick, with its help behind an “ⓘ” at the end of the line. */
     private fun checkBox(col: LinearLayout, text: String, checked: Boolean, helpText: String): CheckBox {
         val context = col.context
         val box = CheckBox(context).apply {
             this.text = text
             isChecked = checked
         }
-        // (la «ⓘ» va aparte: un toque en el texto marca la casilla)
+        // (la “ⓘ” va aparte: un toque en el texto marca la casilla)
         val mark = TextView(context).apply {
             this.text = "ⓘ"
             setTextAppearance(android.R.style.TextAppearance_DeviceDefault_Medium)
@@ -124,7 +124,7 @@ object Dialogs {
         val comma = activity.comma
 
         section(col, str(R.string.section_recording))
-        // El preajuste: «Personalizado» (clave vacía) y los cinco
+        // El preajuste: “Personalizado” (clave vacía) y los cinco
         label(col, str(R.string.preset))
         val presetKeys = listOf("") + Presets.ALL.map { it.key }
         val presetBox = spinner(col)
@@ -149,7 +149,7 @@ object Dialogs {
         formatBox.fill(listOf(str(R.string.format_wav), str(R.string.format_flac)), Settings.FORMATS.indexOf(s.format))
         tip(formatLabel, help(col, str(R.string.format_help)))
 
-        // Frecuencia, bits y canales: la ayuda solo con un toque en la «ⓘ»
+        // Frecuencia, bits y canales: la ayuda solo con un toque en la “ⓘ”
         val rateLabel = label(col, str(R.string.sample_rate))
         val rateBox = spinner(col)
         val rateHelp = help(col, "")

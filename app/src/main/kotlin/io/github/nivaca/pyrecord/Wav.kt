@@ -2,7 +2,7 @@
 /*
  * Los archivos WAV: las muestras tal como las da Android, byte por byte, sin
  * tocarlas, detrás de una cabecera RIFF. Enteros de 16 y 24 bits (formato 1,
- * PCM) o coma flotante de 32 bits (formato 3, con su bloque «fact»), y los
+ * PCM) o coma flotante de 32 bits (formato 3, con su bloque “fact”), y los
  * datos de la grabación en un bloque LIST/INFO (título, fecha, programa,
  * comentario).
  *
@@ -12,7 +12,7 @@
  *
  * Un WAV no puede pasar de 4 GB (sus tamaños son de 32 bits). Por eso la
  * cabecera reserva desde el principio un bloque JUNK de 28 bytes, que se
- * vuelve «ds64» si la grabación pasa de ese tamaño: el archivo pasa a ser
+ * vuelve “ds64” si la grabación pasa de ese tamaño: el archivo pasa a ser
  * RF64 (EBU Tech 3306), con los tamaños en 64 bits.
  */
 package io.github.nivaca.pyrecord
@@ -155,7 +155,7 @@ object Wav {
         head.getInt()
         val wave = ByteArray(4).also { head.get(it) }.toString(Charsets.US_ASCII)
         if (riff !in listOf("RIFF", "RF64") || wave != "WAVE") return null
-        // Se recorren los bloques hasta «data», anotando el tamaño de cuadro (fmt) y el fact
+        // Se recorren los bloques hasta “data”, anotando el tamaño de cuadro (fmt) y el fact
         var pos = 12L
         var frame = 0
         var factAt = -1L

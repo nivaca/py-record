@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Publica una versión nueva de py-record en GitHub (con gh),
-con lo que se haya escrito en los registros de cambios bajo «Unreleased» y
-«Sin publicar».
+con lo que se haya escrito en los registros de cambios bajo “Unreleased” y
+“Sin publicar”.
 
     python3 tools/release.py [--version X.Y] [--zenodo-draft | --no-zenodo] [--dry-run] [--yes]
 
@@ -11,7 +11,7 @@ En orden:
 1. comprueba que el repositorio esté en main, sin nada por confirmar; que
    gh y gpg estén instalados, con la clave de OpenPGP del proyecto en el
    llavero; que exista keystore.properties, y que CHANGELOG.md tenga una
-   sección «## Unreleased» y CHANGELOG_es.md una «## Sin publicar», no
+   sección “## Unreleased” y CHANGELOG_es.md una “## Sin publicar”, no
    vacías; y corre todas las pruebas, en paralelo (tools/test.sh): si una
    falla, se detiene sin tocar nada;
 2. elige la versión: la de --version, o la siguiente (1.2 → 1.3), con
@@ -21,7 +21,7 @@ En orden:
    secciones (con la fecha de hoy) y en los documentos de docs/, y
    escribe con tools/store_notes.py las notas de la versión para las
    tiendas (fastlane/metadata/android/*/changelogs/VERSIONCODE.txt);
-4. confirma los cambios («vX.Y») y pone la etiqueta firmada vX.Y;
+4. confirma los cambios (“vX.Y”) y pone la etiqueta firmada vX.Y;
 5. compila el APK firmado desde esa etiqueta (./gradlew clean
    assembleRelease, que lo copia a dist/ con su firma de OpenPGP; gpg
    pide la frase de paso).  F-Droid compara su compilación con este APK,
@@ -148,7 +148,7 @@ def section(path: str, heading: str) -> str:
 
 
 def heading(name: str) -> str:
-    # El título de la versión en CHANGELOG.md: «1.3 — FECHA»
+    # El título de la versión en CHANGELOG.md: “1.3 — FECHA”
     m = re.search(rf'^## ({re.escape(name)} — .*)$', read('CHANGELOG.md'),
                   re.MULTILINE)
     if not m:

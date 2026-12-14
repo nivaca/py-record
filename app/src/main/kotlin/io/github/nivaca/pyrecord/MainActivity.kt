@@ -207,7 +207,7 @@ class MainActivity : Activity() {
             runOnUiThread {
                 latest = item
                 latestLoaded = true
-                // «Guardada: …» de un archivo que ya no es el último (borrado o renombrado): fuera
+                // “Guardada: …” de un archivo que ya no es el último (borrado o renombrado): fuera
                 val saved = Engine.savedName
                 if (saved != null && !Engine.recording && item?.name != saved) {
                     if (statusText.text.toString() == getString(R.string.saved, saved)) statusText.text = ""
@@ -328,7 +328,7 @@ class MainActivity : Activity() {
         askNotifications()
     }
 
-    // El aviso «mantenga pulsado» va en la línea de abajo (un toast taparía el botón), y luego se va
+    // El aviso “mantenga pulsado” va en la línea de abajo (un toast taparía el botón), y luego se va
     private val hintGone = Runnable {
         if (Engine.recording) statusText.text = getString(R.string.recording_into, Engine.output?.name ?: "")
     }
@@ -471,7 +471,7 @@ class MainActivity : Activity() {
         pauseButton.visibility = if (recording) View.VISIBLE else View.INVISIBLE
         pauseButton.text = getString(if (Engine.paused) R.string.resume else R.string.pause)
         timeText.alpha = if (recording) 1f else 0.4f
-        // Grabando: «● REC» y el reloj en rojo; en pausa, en ámbar; si no, el reloj con su color
+        // Grabando: “● REC” y el reloj en rojo; en pausa, en ámbar; si no, el reloj con su color
         val mark = when {
             !recording -> 0
             Engine.paused -> amber()
@@ -503,7 +503,7 @@ class MainActivity : Activity() {
             lastDetails.text = Actions.details(this, last)
         }
         if (!recording) timeText.text = clock(0)
-        // (con «▾»: un toque abre los preajustes; mientras graba no se cambian)
+        // (con “▾”: un toque abre los preajustes; mientras graba no se cambian)
         formatText.text = Text.line(this, Engine.recorder?.settings ?: Inputs.fit(this, s)) + if (recording) "" else "  ▾"
     }
 
@@ -525,7 +525,7 @@ class MainActivity : Activity() {
         val free = try { StatFs(Environment.getExternalStorageDirectory().path).availableBytes } catch (_: Exception) { -1L }
         val left = if (free >= 0) {
             val seconds = free / used.pcm.bytesPerSecond
-            // (FLAC ocupa menos: el tiempo es «por lo menos»)
+            // (FLAC ocupa menos: el tiempo es “por lo menos”)
             getString(if (used.format == "flac") R.string.left_at_least else R.string.left_about, Names.duration(seconds))
         } else ""
         sizeText.text = if (Engine.recording && r != null) {
@@ -573,7 +573,7 @@ class MainActivity : Activity() {
             }
         }
         if (Engine.recording && r != null) timeText.text = clock(r.frames / r.pcm.rate)
-        // «● REC» late despacio (un ciclo cada 1,6 s); en pausa se queda quieto
+        // “● REC” late despacio (un ciclo cada 1,6 s); en pausa se queda quieto
         recText.alpha = if (Engine.recording && !Engine.paused)
             0.55f + 0.45f * kotlin.math.cos(now / 1e9 * Math.PI * 2 / 1.6).toFloat() else 1f
         // (lo lento, dos veces por segundo)
