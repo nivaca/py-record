@@ -118,6 +118,8 @@
     <string name="keep_screen_on">Mantener la pantalla encendida mientras graba</string>
     <string name="keep_screen_on_help">Si está apagado, la grabación sigue igual con la pantalla apagada.</string>
     <string name="meters_only_recording">Mostrar los niveles solo mientras graba</string>
+    <string name="hold_to_stop_setting">Mantener pulsado el botón para parar</string>
+    <string name="hold_to_stop_help">Si está encendido, un toque en el botón de parar solo recuerda que hay que mantenerlo pulsado, y parar pide una pulsación larga, para que un toque por error no acabe una toma. El espacio y la notificación siguen parando enseguida.</string>
     <string name="meters_only_recording_help">Si está apagado, los medidores escuchan también antes de grabar, para colocar el teléfono, y Android muestra el micrófono en uso mientras la ventana está abierta.</string>
     <string name="language">Idioma</string>
     <string name="language_system">El del sistema</string>

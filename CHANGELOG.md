@@ -3,6 +3,11 @@
 All notable changes to py-record, a recorder of music for Android. The
 source is on [GitHub](https://github.com/nivaca/py-record).
 
+## Unreleased
+
+- Stopping with a long press is now a setting, off at first: by default a
+  touch on the stop button stops again.
+
 ## 1.0 — 2026-12-09
 
 The first version.

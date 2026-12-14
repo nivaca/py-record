@@ -242,6 +242,7 @@ object Dialogs {
         val screen = checkBox(col, str(R.string.keep_screen_on), s.keepScreenOn, str(R.string.keep_screen_on_help))
         val onlyRecording = checkBox(col, str(R.string.meters_only_recording), s.metersOnlyRecording,
             str(R.string.meters_only_recording_help))
+        val hold = checkBox(col, str(R.string.hold_to_stop_setting), s.holdToStop, str(R.string.hold_to_stop_help))
 
         // El idioma de esta app sola (Android 13 y posteriores); antes, el del sistema
         var languageBox: Spinner? = null
@@ -257,7 +258,8 @@ object Dialogs {
 
         AlertDialog.Builder(activity).setTitle(R.string.settings).setView(scroll)
             .setPositiveButton(android.R.string.ok) { _, _ ->
-                apply(current().copy(keepScreenOn = screen.isChecked, metersOnlyRecording = onlyRecording.isChecked))
+                apply(current().copy(keepScreenOn = screen.isChecked, metersOnlyRecording = onlyRecording.isChecked,
+                    holdToStop = hold.isChecked))
                 languageBox?.let { box ->
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         val code = codes[box.selectedItemPosition]

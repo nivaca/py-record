@@ -21,6 +21,8 @@ data class Settings(
     val keepScreenOn: Boolean = true,
     // los medidores solo mientras se graba: antes, el micrófono queda cerrado
     val metersOnlyRecording: Boolean = true,
+    // stop only with a long press, so that a stray touch does not end a take
+    val holdToStop: Boolean = false,
     // the preset the values came from ("" when chosen by hand)
     val preset: String = "",
 ) {
@@ -49,6 +51,7 @@ data class Settings(
             device = device,
             keepScreenOn = keepScreenOn,
             metersOnlyRecording = metersOnlyRecording,
+            holdToStop = holdToStop,
             preset = if (Presets.find(preset) != null) preset else "",
         )
     }

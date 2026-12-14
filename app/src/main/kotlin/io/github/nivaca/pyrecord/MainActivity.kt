@@ -137,9 +137,9 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.last_rename).setOnClickListener { latest?.let { renameLatest(it) } }
 
         meters.comma = comma
-        // Grabar: un toque; parar: mantenerlo pulsado, para no cortar una toma por descuido
+        // Grabar: un toque; parar: otro toque o, si el ajuste lo pide, mantenerlo pulsado
         recordButton.setOnClickListener {
-            if (Engine.recording) {
+            if (Engine.recording && s.holdToStop) {
                 recordButton.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                 holdHint()
             } else {
@@ -147,7 +147,7 @@ class MainActivity : Activity() {
             }
         }
         recordButton.setOnLongClickListener {
-            if (!Engine.recording) return@setOnLongClickListener false
+            if (!Engine.recording || !s.holdToStop) return@setOnLongClickListener false
             recordButton.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
             toggle()
             true
@@ -460,7 +460,11 @@ class MainActivity : Activity() {
         // grabando: disco azul con cuadrado blanco; si no, disco rojo con punto blanco
         recordButton.setImageResource(if (recording) R.drawable.ic_stop_button else R.drawable.ic_record)
         recordButton.setBackgroundResource(if (recording) R.drawable.bg_stop else R.drawable.bg_record)
-        recordButton.contentDescription = getString(if (recording) R.string.hold_to_stop else R.string.record)
+        recordButton.contentDescription = getString(when {
+            !recording -> R.string.record
+            s.holdToStop -> R.string.hold_to_stop
+            else -> R.string.stop
+        })
         recordButton.tooltipText = recordButton.contentDescription
         pauseButton.isEnabled = recording
         // Pausa solo existe mientras se graba (invisible, sin mover los otros botones)

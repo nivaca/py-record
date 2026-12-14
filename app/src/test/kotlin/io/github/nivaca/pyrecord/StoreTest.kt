@@ -6,6 +6,7 @@
 package io.github.nivaca.pyrecord
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -84,5 +85,13 @@ class StoreTest {
         val off = Settings(metersOnlyRecording = false)
         assertEquals(off, Store.fromJson(Store.toJson(off).toString()))
         assertTrue(Store.fromJson("""{"meters_only_recording": 1}""").metersOnlyRecording)
+    }
+
+    // Parar con pulsación larga: apagado de fábrica, y se guarda encendido
+    @Test fun holdToStop() {
+        assertFalse(Settings().holdToStop)
+        assertFalse(Store.fromJson("{}").holdToStop)
+        val on = Settings(holdToStop = true)
+        assertEquals(on, Store.fromJson(Store.toJson(on).toString()))
     }
 }

@@ -100,9 +100,10 @@ Qué hace
 - Una marca clara del estado: «● GRABANDO» en rojo, que late, sobre un
   tiempo rojo mientras graba, y «❚❚ EN PAUSA» en ámbar en la pausa. Pausa
   solo aparece mientras graba.
-- Un toque empieza a grabar; para parar hay que mantener pulsado el botón,
-  y así un toque en mal sitio no corta una toma. El espacio y el Parar de
-  la notificación siguen parando enseguida.
+- Un toque empieza a grabar y otro la para. Un ajuste (apagado de
+  fábrica) hace que parar pida mantener pulsado el botón, y así un toque
+  en mal sitio no corta una toma; el espacio y el Parar de la
+  notificación siguen parando enseguida.
 - Un toque en la línea del formato abre los preajustes; los avisos de
   debajo son líneas cortas (ⓘ si informan, ⚠ en ámbar si hay un problema),
   y un toque los muestra completos.

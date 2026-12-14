@@ -7,7 +7,7 @@ no effects, no automatic gain and no compression or limiting. Nicolas
 Vaughan made it in December 2026. It has no desktop version behind it, as
 my other Android apps have, but it was built in the same way as they are,
 and it took its build and its release tools from py-metronome for Android;
-the current one is 1.0. Here I explain how it was made, in eight stages.
+the current one is 1.0. Here I explain how it was made, in nine stages.
 
 py-record is free software, under the GNU General Public License, version
 3 or later. It carries only the Kotlin standard library (Apache License
@@ -290,10 +290,20 @@ app of my F-Droid repository, and the source of the tag on Zenodo, whose
 concept DOI, 10.5281/zenodo.25029231, leads always to the newest version.
 
 
+9. After the first release
+--------------------------
+
+After 1.0 I made the long press to stop a choice rather than a rule. It
+is now a setting, "Hold the button to stop", in the App group of the
+settings, and it is off at first; with it off, a touch stops, as in the
+first builds. With it on, the button behaves as in 1.0: a touch only
+shows the hint, and a long press stops.
+
+
 Testing
 -------
 
-There are 39 tests in Kotlin, run on the JVM, and 20 in Python. Those of
+There are 40 tests in Kotlin, run on the JVM, and 21 in Python. Those of
 the WAV files check the header of each format, the samples written byte
 for byte, the pad byte after odd data, the INFO chunk, the passage to RF64
 (with a lowered limit, to avoid writing 4 GB), and the mending of a file
@@ -306,7 +316,7 @@ so far; and that a file cut at four places is mended to its last whole
 frame. Others check the meters (the peak of each channel, two channels told
 apart by one step, the clip exactly
 at full scale and not before, 24-bit signs, decibels), the settings and
-their JSON, the presets, the names and tags, that every text has its Spanish with the
+their JSON, the presets, the setting to stop with a long press, the names and tags, that every text has its Spanish with the
 same parts to fill in, and that the licences of the app and of the
 documents agree. The tests in Python check the release tools
 (`tools/zenodo.py`).
