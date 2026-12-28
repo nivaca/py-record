@@ -4,22 +4,22 @@
 """Prepara el depósito de una versión en Zenodo, lo sube y, si se pide, lo publica.
 
     python tools/zenodo.py collect [--tag vX.Y] [--packages]
-    python tools/zenodo.py upload [--sandbox] [--new-version-of ID] [--publish] [--dry-run]
+    python tools/zenodo.py upload [--sandbox] [--new-version-of ID | --resume [ID]] [--publish] [--dry-run]
     python tools/zenodo.py publish [--sandbox] [ID]
 
-collect reúne en dist/zenodo/ lo que se deposita de la versión (la última etiqueta, o --tag):
+collect reúne en build/zenodo/ lo que se deposita de la versión (la última etiqueta, o --tag):
 
 - NOMBRE-VERSIÓN-source.zip, el árbol completo de la etiqueta (git archive), con pruebas, documentos y
   empaquetado, que es lo que se preserva;
-- con --packages, además los archivos publicados con la versión, los de dist/SHA256SUMS (rueda, AppImage,
+- con --packages, además los archivos publicados con la versión, los de build/release/SHA256SUMS (rueda, AppImage,
   RPM...), cada uno con la firma que ya tenía;
 - la firma separada de cada archivo (ARCHIVO.asc), SHA256SUMS de solo esos archivos y su firma, y la clave
   pública (packaging/RPM-GPG-KEY-NOMBRE o, en las aplicaciones de Android, GPG-KEY-NOMBRE.asc).
 
 Antes comprueba la firma de la etiqueta, y después cada firma, como lo haría quien descargue el depósito: en un
-GNUPGHOME temporal que solo tiene la clave pública. Si algo no se comprueba, no deja dist/zenodo/.
+GNUPGHOME temporal que solo tiene la clave pública. Si algo no se comprueba, no deja build/zenodo/.
 
-upload sube dist/zenodo/ a Zenodo (o a sandbox.zenodo.org, con --sandbox) con los metadatos de .zenodo.json, más
+upload sube build/zenodo/ a Zenodo (o a sandbox.zenodo.org, con --sandbox) con los metadatos de .zenodo.json, más
 la versión, la fecha de la etiqueta, los enlaces a ella en los repositorios y, como descripción, el README.md entero de
 la etiqueta, pasado a HTML. Después completa el borrador por la API de registros de Zenodo con lo que la de depósitos
 no recibe: los idiomas (las claves "languages" de .zenodo.json), el copyright (el año de la etiqueta y el primer
@@ -28,6 +28,11 @@ autor), la dirección del repositorio en GitHub, el lenguaje de programación y 
 publicado con el mismo título, hace una versión nueva de él (el DOI de concepto se mantiene); si no, uno nuevo.
 Sin --publish deja un borrador y da su dirección, para revisarlo y publicarlo a mano; con --publish lo publica al
 final y da su DOI (publicar no se deshace: el DOI queda).
+
+Si la subida se corta a medias (Zenodo responde a veces 500, 502 o 504), el borrador queda, ya con su título, y
+upload --resume lo termina: conserva los archivos que llegaron enteros (los compara por su MD5), borra los dañados o
+ajenos, sube solo los que faltan y sigue con los metadatos y, con --publish, la publicación. Sin ID toma el borrador
+que espera con el título de .zenodo.json o, si no hay ninguno, el único borrador sin título.
 
 publish publica un borrador que ya está en Zenodo: el de ID, o el que espera con el título de .zenodo.json (por
 ejemplo uno que upload dejó sin publicar, que impide hacer la versión siguiente).
@@ -57,10 +62,11 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-DESCRIPTION = ("Collect a release's files for Zenodo in dist/zenodo/, signed and checked, upload them, and "
+DESCRIPTION = ("Collect a release's files for Zenodo in build/zenodo/, signed and checked, upload them, and "
                "publish them if asked.")
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "dist" / "zenodo"
+OUT = ROOT / "build" / "zenodo"
+RELEASE = ROOT / "build" / "release"  # (where tools/release.py makes and signs what it publishes)
 METADATA = ROOT / ".zenodo.json"
 SERVERS = {False: ("https://zenodo.org", "ZENODO_TOKEN"), True: ("https://sandbox.zenodo.org", "ZENODO_SANDBOX_TOKEN")}
 # El servicio con que se guarda el token en el llavero (secret-tool), si no está en la variable
@@ -205,25 +211,26 @@ def read_sums(path: Path) -> dict[str, str]:
 
 
 def released_files(version: str) -> list[tuple[Path, Path | None]]:
-    """The files of dist/SHA256SUMS, each with its signature if it has one: [(file, file.asc or None)]. Each one
-    is looked for in dist/ and, if not there, in build/ (the RPM's signature is beside the RPM in build/rpm/),
-    and must have the SHA-256 written in SHA256SUMS."""
-    sums_file = ROOT / "dist" / "SHA256SUMS"
+    """The files of build/release/SHA256SUMS, each with its signature if it has one:
+    [(file, file.asc or None)]. Each one is looked for in build/release/ and, if not
+    there, elsewhere in build/ (the RPM and its signature are in build/rpm/), and must
+    have the SHA-256 written in SHA256SUMS."""
+    sums_file = RELEASE / "SHA256SUMS"
     if not sums_file.is_file():
-        raise Failed("there is no dist/SHA256SUMS (--packages takes the files of a release made here)")
+        raise Failed("there is no build/release/SHA256SUMS (--packages takes the files of a release made here)")
     sums = read_sums(sums_file)
     found = []
     for name, digest in sums.items():
-        candidates = [ROOT / "dist" / name] + sorted((ROOT / "build").rglob(name))
+        candidates = [RELEASE / name] + sorted((ROOT / "build").rglob(name))
         matching = [c for c in candidates if c.is_file() and sha256(c) == digest]
         if not matching:
-            raise Failed(f"{name}, of dist/SHA256SUMS, is not in dist/ nor build/, or has changed")
+            raise Failed(f"{name}, of build/release/SHA256SUMS, is not in build/, or has changed")
         # La firma puede estar junto a otra copia del mismo archivo (la del RPM, en build/rpm/)
         signed = next((c for c in matching if Path(f"{c}.asc").is_file()), None)
         found.append((matching[0], Path(f"{signed}.asc") if signed else None))
     if not any(version in path.name for path, _asc in found):
-        raise Failed(f"dist/SHA256SUMS is not of version {version} (make that release here first, or leave out "
-                     "--packages)")
+        raise Failed(f"build/release/SHA256SUMS is not of version {version} "
+                     "(make that release here first, or leave out --packages)")
     return found
 
 
@@ -296,18 +303,18 @@ def deposit_files(out: Path = OUT) -> list[Path]:
 
 
 def check_deposit(out: Path = OUT) -> tuple[str, list[Path]]:
-    """Before uploading, dist/zenodo/ again as a user would check it: every file in SHA256SUMS with its sum, and
+    """Before uploading, build/zenodo/ again as a user would check it: every file in SHA256SUMS with its sum, and
     every signature good with the key that is in the deposit. Its version and its files."""
     sums_file, key = out / "SHA256SUMS", out / public_key().name
     if not sums_file.is_file() or not key.is_file():
-        raise Failed("dist/zenodo/ is not complete (run: tools/zenodo.py collect)")
+        raise Failed("build/zenodo/ is not complete (run: tools/zenodo.py collect)")
     sums = read_sums(sums_file)
     listed = {out / n for n in sums} | {out / f"{n}.asc" for n in sums} | {sums_file, Path(f"{sums_file}.asc"), key}
     present = set(deposit_files(out))
     if present != listed:
         extra = sorted(p.name for p in present - listed)
         missing = sorted(p.name for p in listed - present)
-        raise Failed(f"dist/zenodo/ doesn't match its SHA256SUMS (extra: {extra}, missing: {missing})")
+        raise Failed(f"build/zenodo/ doesn't match its SHA256SUMS (extra: {extra}, missing: {missing})")
     changed = [n for n, digest in sums.items() if sha256(out / n) != digest]
     if changed:
         raise Failed(f"changed after collect: {', '.join(changed)}")
@@ -316,7 +323,7 @@ def check_deposit(out: Path = OUT) -> tuple[str, list[Path]]:
         raise Failed("these don't verify with the published key:\n  " + "\n  ".join(failed))
     sources = [n for n in sums if n.endswith(SOURCES)]
     if len(sources) != 1:
-        raise Failed("dist/zenodo/ has no source archive")
+        raise Failed("build/zenodo/ has no source archive")
     version = sources[0].removeprefix(f"{project_name()}-").removesuffix(".zip").removesuffix(".tar.gz").removesuffix("-source")
     return version, deposit_files(out)
 
@@ -423,7 +430,7 @@ def markdown_html(text: str, base: str | None = None) -> str:
         end = start + 1
         while end < len(lines) and not lines[end].strip().startswith(ticks):
             end += 1
-        return [l[indent:] if l[:indent].isspace() else l.lstrip() for l in lines[start + 1:end]], end + 1
+        return [ln[indent:] if ln[:indent].isspace() else ln.lstrip() for ln in lines[start + 1:end]], end + 1
 
     def starts_block(n: int) -> bool:
         line = lines[n]
@@ -442,7 +449,7 @@ def markdown_html(text: str, base: str | None = None) -> str:
             end = i
             while end < len(lines) and (lines[end].startswith("    ") or not lines[end].strip()):
                 end += 1
-            blocks.append(code_block([l[4:] for l in lines[i:end]]))
+            blocks.append(code_block([ln[4:] for ln in lines[i:end]]))
             i = end
         elif re.match(r"^</?[a-zA-Z][^>]*>", line) and not re.match(r"^<(?:https?|mailto):|^<[^<>\s@]+@", line):
             # Un bloque de HTML (las imágenes centradas de un README): solo su texto, sin las etiquetas
@@ -557,7 +564,8 @@ def metadata(version: str) -> tuple[dict, dict]:
     data["publication_date"] = git("log", "-1", "--format=%cs", f"{tag}^{{commit}}")
     links = repository_links(tag)
     known = {r.get("identifier") for r in data.get("related_identifiers", [])}
-    data["related_identifiers"] = data.get("related_identifiers", []) + [l for l in links if l["identifier"] not in known]
+    new = [link for link in links if link["identifier"] not in known]
+    data["related_identifiers"] = data.get("related_identifiers", []) + new
     repo = repository()
     if git("ls-tree", "--name-only", tag, "README.md"):
         base = f"{repo[0]}/{repo[1].format(tag=tag)}" if repo else None
@@ -588,10 +596,10 @@ def missing_fields(record: dict, extra: dict) -> list[str]:
     """Those of EXTRA's fields that RECORD (as the records API gives it, in RDM_JSON) doesn't have."""
     meta, custom = record.get("metadata") or {}, record.get("custom_fields") or {}
     have = {
-        "languages": [l.get("id") for l in meta.get("languages") or []] == list(extra.get("languages") or []),
+        "languages": [lang.get("id") for lang in meta.get("languages") or []] == list(extra.get("languages") or []),
         "copyright": meta.get("copyright") == extra.get("copyright"),
         "repository": custom.get("code:codeRepository") == extra.get("repository"),
-        "programming_language": [l.get("id") for l in custom.get("code:programmingLanguage") or []]
+        "programming_language": [lang.get("id") for lang in custom.get("code:programmingLanguage") or []]
                                 == languages(extra.get("programming_language")),
         "development_status": (custom.get("code:developmentStatus") or {}).get("id") == extra.get("development_status"),
     }
@@ -707,8 +715,8 @@ def prepare_draft(api: Zenodo, title: str, new_version_of: str | None) -> dict:
         mine = [d for d in api.depositions() if d.get("metadata", {}).get("title") == title or d.get("title") == title]
         waiting = [d for d in mine if not d.get("submitted")]
         if waiting:
-            raise Failed(f"there is already a draft of {title} on Zenodo; publish or delete it first: "
-                         f"{waiting[0]['links'].get('html')}")
+            raise Failed(f"there is already a draft of {title} on Zenodo; finish it with upload --resume, or "
+                         f"publish or delete it first: {waiting[0]['links'].get('html')}")
         concepts = {d.get("conceptrecid") for d in mine}
         if len(concepts) > 1:
             raise Failed(f"several deposits are titled {title} on Zenodo; say which with --new-version-of ID")
@@ -720,6 +728,37 @@ def prepare_draft(api: Zenodo, title: str, new_version_of: str | None) -> dict:
     for f in draft.get("files", []):
         # (una versión nueva puede traer los archivos de la anterior: se quitan)
         api.call("DELETE", f"deposit/depositions/{draft['id']}/files/{f['id']}")
+    return api.call("GET", f"deposit/depositions/{draft['id']}")
+
+
+def resume_draft(api: Zenodo, title: str, draft_id: str | None, files: list[Path]) -> dict:
+    """The unpublished draft to finish (DRAFT_ID, or the one waiting with TITLE, or else the one untitled), with the
+    files of FILES that arrived whole kept and any other file removed; upload() then sends the missing ones."""
+    if draft_id:
+        draft = api.call("GET", f"deposit/depositions/{draft_id}")
+        if draft.get("submitted"):
+            raise Failed(f"the deposit {draft_id} is already published; there is nothing to resume")
+    else:
+        waiting = [d for d in api.depositions() if not d.get("submitted")]
+        # Por el título; si no, el que dejó sin título una subida cortada antes de los metadatos
+        titled = [d for d in waiting if d.get("metadata", {}).get("title") == title or d.get("title") == title]
+        found = titled or [d for d in waiting if not (d.get("metadata", {}).get("title") or d.get("title"))]
+        if not found:
+            raise Failed(f"there is no draft of {title} on Zenodo to resume")
+        if len(found) > 1:
+            raise Failed(f"several drafts could be the one of {title}: "
+                         f"{', '.join(str(d['id']) for d in found)}; say which with --resume ID")
+        draft = api.call("GET", f"deposit/depositions/{found[0]['id']}")
+    local = {p.name: p for p in files}
+    for f in draft.get("files", []):
+        name = f.get("filename") or f.get("key")
+        # El de la API de depósitos es el MD5 sin prefijo; se aceptan los dos
+        checksum = (f.get("checksum") or "").removeprefix("md5:")
+        if name in local and checksum == md5(local[name]):
+            print(f"  already there: {name}", flush=True)
+        else:
+            print(f"  removing {name} (damaged, or not of this deposit)", flush=True)
+            api.call("DELETE", f"deposit/depositions/{draft['id']}/files/{f['id']}")
     return api.call("GET", f"deposit/depositions/{draft['id']}")
 
 
@@ -788,9 +827,11 @@ def token(sandbox: bool) -> str:
     return found
 
 
-def upload(sandbox: bool, new_version_of: str | None, dry_run: bool, publish: bool = False) -> str:
-    """dist/zenodo/ to a draft on Zenodo, published with PUBLISH; the draft's address, or the DOI and address of
-    what was published (with DRY_RUN, nothing sent and "")."""
+def upload(sandbox: bool, new_version_of: str | None, dry_run: bool, publish: bool = False,
+           resume: str | None = None) -> str:
+    """build/zenodo/ to a draft on Zenodo, published with PUBLISH; the draft's address, or the DOI and address of
+    what was published (with DRY_RUN, nothing sent and ""). With RESUME (a draft's ID, or "" for the one waiting),
+    an unpublished draft is finished instead of making a new one."""
     version, files = check_deposit()
     data, extra = metadata(version)
     base, _variable = SERVERS[sandbox]
@@ -803,12 +844,25 @@ def upload(sandbox: bool, new_version_of: str | None, dry_run: bool, publish: bo
     if dry_run:
         return ""
     api = Zenodo(base, token(sandbox))
-    draft = prepare_draft(api, data["title"], new_version_of)
-    for path in files:
-        print(f"  uploading {path.name}", flush=True)
-        api.upload(draft, path)
-    api.call("PUT", f"deposit/depositions/{draft['id']}", body={"metadata": data})
+    if resume is not None:
+        draft = resume_draft(api, data["title"], resume or None, files)
+    else:
+        draft = prepare_draft(api, data["title"], new_version_of)
+        # El título va desde ya: si la subida se corta, --resume encuentra el borrador por él
+        api.call("PUT", f"deposit/depositions/{draft['id']}", body={"metadata": data})
     url = draft["links"].get("html") or f"{base}/uploads/{draft['id']}"
+    # (al retomar, los que ya llegaron enteros no se vuelven a subir)
+    present = {f.get("filename") or f.get("key") for f in draft.get("files", [])} if resume is not None else set()
+    try:
+        for path in files:
+            if path.name in present:
+                continue
+            print(f"  uploading {path.name}", flush=True)
+            api.upload(draft, path)
+        api.call("PUT", f"deposit/depositions/{draft['id']}", body={"metadata": data})
+    except Failed as e:
+        raise Failed(f"{e}\nThe draft {draft['id']} is kept, with the files that arrived: finish it with "
+                     f"tools/zenodo.py upload --resume {draft['id']}{' --publish' if publish else ''}") from None
     if extra:
         try:
             record = api.call("GET", f"records/{draft['id']}/draft", accept=RDM_JSON)
@@ -816,8 +870,9 @@ def upload(sandbox: bool, new_version_of: str | None, dry_run: bool, publish: bo
             # Se vuelve a leer: lo que Zenodo no guardó se dice, en vez de darlo por hecho
             missing = missing_fields(api.call("GET", f"records/{draft['id']}/draft", accept=RDM_JSON), extra)
         except Failed as e:
-            raise Failed(f"{e}\nThe draft is there with its files, but without {', '.join(extra)}: add them by hand "
-                         f"at {url}") from None
+            raise Failed(f"{e}\nThe draft is there with its files, but without {', '.join(extra)}: run "
+                         f"tools/zenodo.py upload --resume {draft['id']}{' --publish' if publish else ''} again, "
+                         f"or add them by hand at {url}") from None
         if missing:
             errors = f" ({json.dumps(saved['errors'], ensure_ascii=False)})" if saved and saved.get("errors") else ""
             raise Failed(f"Zenodo did not keep {', '.join(missing)} in the draft{errors}; add them by hand at {url}")
@@ -833,16 +888,19 @@ def upload(sandbox: bool, new_version_of: str | None, dry_run: bool, publish: bo
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="tools/zenodo.py", description=DESCRIPTION)
     commands = parser.add_subparsers(dest="command", required=True)
-    c = commands.add_parser("collect", help="put the deposit of a release in dist/zenodo/, signed and checked")
+    c = commands.add_parser("collect", help="put the deposit of a release in build/zenodo/, signed and checked")
     c.add_argument("--tag", help="the release's tag (default: the last one)")
     c.add_argument("--packages", action="store_true",
-                   help="also the files published with the release (those of dist/SHA256SUMS)")
-    u = commands.add_parser("upload", help="upload dist/zenodo/ to Zenodo as a draft, published with --publish")
+                   help="also the files published with the release (those of build/release/SHA256SUMS)")
+    u = commands.add_parser("upload", help="upload build/zenodo/ to Zenodo as a draft, published with --publish")
     u.add_argument("--sandbox", action="store_true", help="to sandbox.zenodo.org, to try it")
     u.add_argument("--new-version-of", metavar="ID", help="the deposit this is a new version of (default: the one "
                                                           "with the same title)")
+    u.add_argument("--resume", nargs="?", const="", metavar="ID",
+                   help="finish an unpublished draft whose upload was cut (ID, or the one waiting): keep the files "
+                        "that arrived whole, upload the rest")
     u.add_argument("--publish", action="store_true", help="publish it at the end (a DOI, which cannot be undone)")
-    u.add_argument("-n", "--dry-run", action="store_true", help="only check dist/zenodo/ and show what would go")
+    u.add_argument("-n", "--dry-run", action="store_true", help="only check build/zenodo/ and show what would go")
     p = commands.add_parser("publish", help="publish a draft already on Zenodo (ID, or the one waiting with the "
                                             "title of .zenodo.json)")
     p.add_argument("id", nargs="?", help="the draft's ID")
@@ -863,7 +921,9 @@ def main(argv=None) -> int:
         elif args.command == "publish":
             print(f"Published: {publish(args.sandbox, args.id)}")
         else:
-            url = upload(args.sandbox, args.new_version_of, args.dry_run, args.publish)
+            if args.resume is not None and args.new_version_of:
+                raise Failed("--resume finishes a draft that exists; it does not go with --new-version-of")
+            url = upload(args.sandbox, args.new_version_of, args.dry_run, args.publish, args.resume)
             if url and args.publish:
                 print(f"\nPublished: {url}")
             elif url:

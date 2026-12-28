@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Pruebas de tools/zenodo.py: el depósito de una versión en dist/zenodo/ (el árbol de la etiqueta, los paquetes
+"""Pruebas de tools/zenodo.py: el depósito de una versión en build/zenodo/ (el árbol de la etiqueta, los paquetes
 con sus firmas, SHA256SUMS firmado, la clave pública) y su subida como borrador, contra un Zenodo de mentira que
 corre aquí. Firman con una clave hecha para la prueba, en un GNUPGHOME temporal: nunca la del usuario."""
 
@@ -98,7 +98,8 @@ class FakeZenodo(BaseHTTPRequestHandler):
                 new = {"id": max(deps) + 1, "submitted": False, "metadata": dict(d["metadata"]),
                        "files": [{"id": "old-file", "filename": "old.tar.gz"}], "conceptrecid": d["conceptrecid"]}
                 deps[new["id"]] = new
-                return self.reply(201, dict(self.deposition(d), links=self.deposition(dict(d, draft=new["id"]))["links"]))
+                links = self.deposition(dict(d, draft=new["id"]))["links"]
+                return self.reply(201, dict(self.deposition(d), links=links))
             if method == "DELETE" and parts[4] == "files":
                 d["files"] = [f for f in d["files"] if f["id"] != parts[5]]
                 return self.reply(204)
@@ -121,8 +122,12 @@ class FakeZenodo(BaseHTTPRequestHandler):
                 d["record"] = json.loads(body)
                 return self.reply(200, d["record"])
         if method == "PUT" and parts[0] == "files":
+            # Una subida que Zenodo corta, como en sus días malos
+            if parts[2] in state.get("fail", ()):
+                return self.reply(504, {"message": "Gateway Time-out"})
             d = deps[int(parts[1][1:])]
-            d["files"].append({"id": parts[2], "filename": parts[2]})
+            # El MD5 sin prefijo, como lo da la API de depósitos en la lista de archivos
+            d["files"].append({"id": parts[2], "filename": parts[2], "checksum": hashlib.md5(body).hexdigest()})
             state["uploaded"].setdefault(d["id"], {})[parts[2]] = body
             return self.reply(201, {"checksum": f"md5:{hashlib.md5(body).hexdigest()}"})
         return self.reply(404, {"message": f"unknown {method} {path}"})
@@ -142,7 +147,7 @@ class FakeZenodo(BaseHTTPRequestHandler):
 
 @unittest.skipUnless(HAVE_TOOLS, "needs gpg and git")
 class ZenodoTest(unittest.TestCase):
-    """A project of mentira, with the tool copied into it, a signed tag and the files of a release in dist/."""
+    """A project of mentira, with the tool copied into it, a signed tag and the files of a release in build/release/."""
 
     @classmethod
     def setUpClass(cls):
@@ -196,19 +201,20 @@ class ZenodoTest(unittest.TestCase):
         return module
 
     def release_files(self):
-        """dist/ as the release leaves it: two files signed, one (the .deb) whose signature is not there, and the
-        RPM in dist/ with its signature beside the copy in build/rpm/."""
-        dist, rpms = self.root / "dist", self.root / "build" / "rpm" / "RPMS"
-        dist.mkdir()
+        """build/release/ as the release leaves it: two files signed, one (the .deb) whose signature is not there;
+        and the RPM, with its signature, in build/rpm/ only (dist/ has a copy of it, without its signature)."""
+        out, rpms = self.root / "build" / "release", self.root / "build" / "rpm" / "RPMS"
+        out.mkdir(parents=True)
         rpms.mkdir(parents=True)
         files = {"demo-1.0.zip": b"zip", "demo-1.0-x86_64.AppImage": b"appimage", "demo_1.0_all.deb": b"deb",
                  "demo-1.0-1.noarch.rpm": b"rpm"}
         for name, data in files.items():
-            (dist / name).write_bytes(data)
-        shutil.copy2(dist / "demo-1.0-1.noarch.rpm", rpms / "demo-1.0-1.noarch.rpm")
-        for path in (dist / "demo-1.0.zip", dist / "demo-1.0-x86_64.AppImage", rpms / "demo-1.0-1.noarch.rpm"):
+            (rpms if name.endswith(".rpm") else out).joinpath(name).write_bytes(data)
+        (self.root / "dist").mkdir()
+        shutil.copy2(rpms / "demo-1.0-1.noarch.rpm", self.root / "dist" / "demo-1.0-1.noarch.rpm")
+        for path in (out / "demo-1.0.zip", out / "demo-1.0-x86_64.AppImage", rpms / "demo-1.0-1.noarch.rpm"):
             self.tool.sign(path, self.fpr)
-        (dist / "SHA256SUMS").write_text("".join(f"{hashlib.sha256(d).hexdigest()}  {n}\n" for n, d in files.items()))
+        (out / "SHA256SUMS").write_text("".join(f"{hashlib.sha256(d).hexdigest()}  {n}\n" for n, d in files.items()))
         return files
 
     # -------------------------------------------------------------- collect
@@ -263,7 +269,7 @@ class ZenodoTest(unittest.TestCase):
 
     def test_a_changed_package_stops_collect(self):
         self.release_files()
-        (self.root / "dist" / "demo-1.0.zip").write_bytes(b"zip, changed")
+        (self.root / "build" / "release" / "demo-1.0.zip").write_bytes(b"zip, changed")
         with self.assertRaisesRegex(self.tool.Failed, "demo-1.0.zip"):
             self.tool.collect("v1.0", packages=True)
         self.assertFalse(self.tool.OUT.exists())
@@ -387,6 +393,79 @@ class ZenodoTest(unittest.TestCase):
             self.tool.upload(sandbox=True, new_version_of=None, dry_run=False)
         self.assertEqual([c for c in state["calls"] if c[0] != "GET"], [])
 
+    def file_puts(self, state) -> list[str]:
+        return [c[1].rsplit("/", 1)[1] for c in state["calls"] if c[0] == "PUT" and c[1].startswith("/files/")]
+
+    def test_a_cut_upload_leaves_a_titled_draft_and_says_resume(self):
+        self.tool.collect(None, packages=False)
+        state = self.serve({})
+        names = [p.name for p in self.tool.deposit_files()]
+        state["fail"] = {names[1]}
+        with self.assertRaisesRegex(self.tool.Failed, r"(?s)504.*upload --resume 101 --publish"):
+            self.tool.upload(sandbox=True, new_version_of=None, dry_run=False, publish=True)
+        draft = state["depositions"][101]
+        # El título llegó antes que los archivos: --resume lo encuentra por él
+        self.assertEqual(draft["metadata"]["title"], "demo")
+        self.assertEqual([f["filename"] for f in draft["files"]], names[:1])
+        self.assertFalse(state["published"])
+
+    def test_resume_uploads_only_what_is_missing_and_publishes(self):
+        self.tool.collect(None, packages=False)
+        state = self.serve({})
+        names = [p.name for p in self.tool.deposit_files()]
+        state["fail"] = {names[-1]}
+        with self.assertRaises(self.tool.Failed):
+            self.tool.upload(sandbox=True, new_version_of=None, dry_run=False)
+        state["fail"] = set()
+        state["calls"].clear()
+        said = self.tool.upload(sandbox=True, new_version_of=None, dry_run=False, publish=True, resume="")
+        self.assertEqual(self.file_puts(state), names[-1:])
+        draft = state["depositions"][101]
+        self.assertEqual(sorted(f["filename"] for f in draft["files"]), sorted(names))
+        self.assertEqual(draft["metadata"]["version"], "1.0")
+        self.assertIn("record", draft)
+        self.assertTrue(said.startswith("10.5072/zenodo.101 "))
+        # No hay depósito nuevo: se terminó el mismo borrador
+        self.assertEqual(list(state["depositions"]), [101])
+        self.assertNotIn(("POST", "/api/deposit/depositions"), state["calls"])
+
+    def test_resume_removes_damaged_and_foreign_files(self):
+        self.tool.collect(None, packages=False)
+        names = [p.name for p in self.tool.deposit_files()]
+        state = self.serve({9: {"id": 9, "submitted": False, "metadata": {"title": "demo"}, "conceptrecid": "c9",
+                                "files": [{"id": "f1", "filename": names[0], "checksum": "0" * 32},
+                                          {"id": "f2", "filename": "old.tar.gz", "checksum": "1" * 32}]}})
+        self.tool.upload(sandbox=True, new_version_of=None, dry_run=False, resume="")
+        self.assertIn(("DELETE", "/api/deposit/depositions/9/files/f1"), state["calls"])
+        self.assertIn(("DELETE", "/api/deposit/depositions/9/files/f2"), state["calls"])
+        self.assertEqual(sorted(self.file_puts(state)), sorted(names))
+        self.assertFalse(state["published"])
+
+    def test_resume_finds_the_untitled_draft_or_asks_which(self):
+        """A first deposit cut before its metadata (an older version of the tool) has no title yet."""
+        self.tool.collect(None, packages=False)
+        untitled = {"id": 5, "submitted": False, "metadata": {}, "files": [], "conceptrecid": "c5"}
+        state = self.serve({5: dict(untitled)})
+        self.tool.upload(sandbox=True, new_version_of=None, dry_run=False, resume="")
+        self.assertEqual(state["depositions"][5]["metadata"]["title"], "demo")
+        state = self.serve({5: dict(untitled), 6: dict(untitled, id=6)})
+        with self.assertRaisesRegex(self.tool.Failed, "5, 6; say which with --resume ID"):
+            self.tool.upload(sandbox=True, new_version_of=None, dry_run=False, resume="")
+        # Con el ID, sin dudas
+        self.tool.upload(sandbox=True, new_version_of=None, dry_run=False, resume="6")
+        self.assertEqual(state["depositions"][6]["metadata"]["title"], "demo")
+
+    def test_nothing_to_resume(self):
+        self.tool.collect(None, packages=False)
+        self.serve({7: {"id": 7, "submitted": True, "metadata": {"title": "demo"}, "files": [], "conceptrecid": "c7"}})
+        with self.assertRaisesRegex(self.tool.Failed, "no draft of demo on Zenodo to resume"):
+            self.tool.upload(sandbox=True, new_version_of=None, dry_run=False, resume="")
+        with self.assertRaisesRegex(self.tool.Failed, "already published"):
+            self.tool.upload(sandbox=True, new_version_of=None, dry_run=False, resume="7")
+
+    def test_resume_and_new_version_of_do_not_go_together(self):
+        self.assertEqual(self.tool.main(["upload", "--resume", "--new-version-of", "7", "--sandbox"]), 1)
+
     def test_a_token_that_is_not_one_stops_upload(self):
         """A placeholder copied from an example ("…") is refused before anything is sent."""
         self.tool.collect(None, packages=False)
@@ -403,16 +482,19 @@ class ZenodoTest(unittest.TestCase):
         readme = ("Demo\n====\n\nIt *plays* **music**.\n\n![shot](docs/a.png)\n\nUsage\n-----\n\n"
                   "- one, with `a<b>`\n  and more\n- see [the manual](docs/M.pdf) or [web](https://x.org)\n\n"
                   "| Key | Does |\n|-----|------|\n| B | mark |\n\n    uv run demo\n\nA &lt;b&gt; & c\n")
-        self.assertEqual(self.tool.markdown_html(readme, "https://github.com/someone/demo/blob/v1.0/"), "\n".join([
+        # una línea de HTML por bloque
+        expected = [
             "<p><strong>Demo</strong></p>",
             "<p>It <em>plays</em> <strong>music</strong>.</p>",
             "<p><strong>Usage</strong></p>",
-            '<ul><li>one, with <code>a&lt;b&gt;</code> and more</li><li>see <a href="https://github.com/someone/demo/'
-            'blob/v1.0/docs/M.pdf">the manual</a> or <a href="https://x.org">web</a></li></ul>',
-            "<table><thead><tr><th>Key</th><th>Does</th></tr></thead><tbody><tr><td>B</td><td>mark</td></tr>"
-            "</tbody></table>",
+            ('<ul><li>one, with <code>a&lt;b&gt;</code> and more</li><li>see <a href="https://github.com/someone/demo/'
+             'blob/v1.0/docs/M.pdf">the manual</a> or <a href="https://x.org">web</a></li></ul>'),
+            ("<table><thead><tr><th>Key</th><th>Does</th></tr></thead><tbody><tr><td>B</td><td>mark</td></tr>"
+             "</tbody></table>"),
             "<pre><code>uv run demo</code></pre>",
-            "<p>A &lt;b&gt; &amp; c</p>"]))
+            "<p>A &lt;b&gt; &amp; c</p>"]
+        self.assertEqual(self.tool.markdown_html(readme, "https://github.com/someone/demo/blob/v1.0/"),
+                         "\n".join(expected))
 
     def test_fields_zenodo_did_not_keep_stop_upload(self):
         """If the draft, read again, lacks a field that was sent (Spanish, say), upload says so."""
@@ -445,11 +527,14 @@ class ZenodoTest(unittest.TestCase):
         readme = ('<p align="center">\n  <img src="a.png" alt="shot">\n</p>\n\n'
                   "See [`docs/D.md`](docs/D.md), **`run.py`** and <https://x.org>; Me <me@example.org>.\n\n"
                   "1. Install:\n\n   ```sh\n   pip install demo\n   ```\n\n   then run it.\n")
-        self.assertEqual(self.tool.markdown_html(readme, "https://github.com/someone/demo/blob/v1.0/"), "\n".join([
-            '<p>See <a href="https://github.com/someone/demo/blob/v1.0/docs/D.md"><code>docs/D.md</code></a>, '
-            '<strong><code>run.py</code></strong> and <a href="https://x.org">https://x.org</a>; Me '
-            '<a href="mailto:me@example.org">me@example.org</a>.</p>',
-            "<ol><li>Install: <pre><code>pip install demo</code></pre> then run it.</li></ol>"]))
+        # una línea de HTML por bloque
+        expected = [
+            ('<p>See <a href="https://github.com/someone/demo/blob/v1.0/docs/D.md"><code>docs/D.md</code></a>, '
+             '<strong><code>run.py</code></strong> and <a href="https://x.org">https://x.org</a>; Me '
+             '<a href="mailto:me@example.org">me@example.org</a>.</p>'),
+            "<ol><li>Install: <pre><code>pip install demo</code></pre> then run it.</li></ol>"]
+        self.assertEqual(self.tool.markdown_html(readme, "https://github.com/someone/demo/blob/v1.0/"),
+                         "\n".join(expected))
         self.assertEqual(self.tool.languages("python"), ["python"])
         self.assertEqual(self.tool.languages(["kotlin", "c++"]), ["kotlin", "c++"])
 

@@ -20,7 +20,7 @@ Para no elegir la frecuencia, la profundidad y los canales uno por uno, los ajus
 
 ## Implementación
 
-Está escrito en Kotlin, sin AndroidX ni código nativo; lleva solo la biblioteca estándar de Kotlin. Son unas 3.800 líneas en la app, 860 en sus pruebas y 2.090 en las herramientas.
+Está escrito en Kotlin, sin AndroidX ni código nativo; lleva solo la biblioteca estándar de Kotlin. Son unas 3.800 líneas en la app, 860 en sus pruebas y 2.240 en las herramientas.
 
 ### El WAV
 
@@ -44,7 +44,7 @@ Mientras graba, un “● GRABANDO” rojo late sobre el tiempo, también rojo; 
 
 ## Validación
 
-Hay 40 pruebas en Kotlin, en la JVM, y 21 en Python. Las del WAV revisan la cabecera de cada formato, las muestras byte por byte, el byte de relleno, el bloque INFO, el paso a RF64 y el arreglo de un archivo cortado; si `ffprobe` está instalado, lee cada archivo. Las de FLAC comprueban, con un decodificador propio de las pruebas y con el programa `flac` de referencia, que cada archivo se decodifica en las mismas muestras, con su total y su MD5: ruido al tope, un seno, silencio, bits desperdiciados, estéreo correlacionado, bloques finales cortos, frecuencias sin código propio; y que un archivo cortado en cuatro lugares se arregla. Otras revisan los medidores, la configuración, los preajustes, los nombres y las etiquetas, que cada texto tenga su español y que las licencias coincidan. Las de Python revisan las herramientas de publicación. `tools/test.sh` corre todas a la vez.
+Hay 40 pruebas en Kotlin, en la JVM, y 28 en Python. Las del WAV revisan la cabecera de cada formato, las muestras byte por byte, el byte de relleno, el bloque INFO, el paso a RF64 y el arreglo de un archivo cortado; si `ffprobe` está instalado, lee cada archivo. Las de FLAC comprueban, con un decodificador propio de las pruebas y con el programa `flac` de referencia, que cada archivo se decodifica en las mismas muestras, con su total y su MD5: ruido al tope, un seno, silencio, bits desperdiciados, estéreo correlacionado, bloques finales cortos, frecuencias sin código propio; y que un archivo cortado en cuatro lugares se arregla. Otras revisan los medidores, la configuración, los preajustes, los nombres y las etiquetas, que cada texto tenga su español y que las licencias coincidan. Las de Python revisan las herramientas de publicación. `tools/test.sh` corre todas a la vez.
 
 La app se probó también en el emulador de Android 16: la ventana en vertical y en horizontal, clara y oscura, en inglés y en español; los medidores antes de grabar; los ajustes; una grabación WAV con pausa, leída por `ffprobe`; grabaciones FLAC comprobadas por `flac` con su MD5; Pausa, Seguir y Parar desde la notificación; la app matada a media grabación y el archivo recuperado; la lista, con su reproductor, cambio de nombre, y selección de varias grabaciones para compartirlas o borrarlas juntas; y cada cambio de la ventana (el toque que no para, la pulsación larga que sí, el menú de preajustes, los avisos completos, la tarjeta tras una toma). El emulador no tiene fuente sin procesar ni micrófono real, así que la app se probó luego en un Moto g55 (Android 16): Android confirmó que la grabación no lleva ningún efecto ni conversión de frecuencia, que el micrófono da 16 bits y que sus “dos canales” son uno solo copiado. Queda por probar con una interfaz USB.
 

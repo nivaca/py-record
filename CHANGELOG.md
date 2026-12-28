@@ -3,6 +3,12 @@
 All notable changes to py-record, a recorder of music for Android. The
 source is on [GitHub](https://github.com/nivaca/py-record).
 
+## Unreleased
+
+- `tools/zenodo.py` collects the deposit in `build/zenodo/`, no longer in
+  `dist/`, which keeps only the release; `upload --resume` finishes a
+  draft whose upload was cut, and sends only the files that are missing.
+
 ## 1.1 — 2026-12-13
 
 - Stopping with a long press is now a setting, off at first: by default a

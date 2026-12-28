@@ -303,7 +303,7 @@ shows the hint, and a long press stops.
 Testing
 -------
 
-There are 40 tests in Kotlin, run on the JVM, and 21 in Python. Those of
+There are 40 tests in Kotlin, run on the JVM, and 28 in Python. Those of
 the WAV files check the header of each format, the samples written byte
 for byte, the pad byte after odd data, the INFO chunk, the passage to RF64
 (with a lowered limit, to avoid writing 4 GB), and the mending of a file
@@ -339,5 +339,5 @@ its two channels are one (stage 4). A USB interface is still to be tried.
 
 Without the texts of `LICENSES/`, the documentation and Gradle's wrapper,
 py-record has 70 files of its own (code, layouts, texts, build files, the
-store texts, tests and tools) with about 7,950 lines: 3,800 of Kotlin in
-the app, 860 in its tests and 2,090 in the tools.
+store texts, tests and tools) with about 8,100 lines: 3,800 of Kotlin in
+the app, 860 in its tests and 2,240 in the tools.

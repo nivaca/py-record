@@ -3,6 +3,12 @@
 Los cambios de py-record, una grabadora de música para Android. El código
 está en [GitHub](https://github.com/nivaca/py-record).
 
+## Sin publicar
+
+- `tools/zenodo.py` reúne el depósito en `build/zenodo/` y ya no en
+  `dist/`, donde queda solo la versión; `upload --resume` termina un
+  borrador cuya subida se cortó y sube solo los archivos que faltan.
+
 ## 1.1 — 2026-12-13
 
 - Parar con una pulsación larga es ahora un ajuste, apagado de fábrica:
