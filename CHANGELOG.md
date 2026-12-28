@@ -5,6 +5,9 @@ source is on [GitHub](https://github.com/nivaca/py-record).
 
 ## Unreleased
 
+- The F-Droid repository is now at `https://nicolasvaughan.org/fdroid/repo`,
+  on GitHub Pages; the old address on Codeberg is no longer updated. Its key
+  is the same, but it has to be added again in F-Droid.
 - `tools/zenodo.py` collects the deposit in `build/zenodo/`, no longer in
   `dist/`, which keeps only the release; `upload --resume` finishes a
   draft whose upload was cut, and sends only the files that are missing.
