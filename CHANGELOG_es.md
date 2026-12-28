@@ -5,6 +5,9 @@ está en [GitHub](https://github.com/nivaca/py-record).
 
 ## Sin publicar
 
+- La clave pública, `GPG-KEY-py-record.asc`, y las
+  etiquetas de las versiones llevan solo nicolasvaughan@proton.me. La clave
+  es la misma, y las firmas anteriores siguen siendo válidas.
 - `tools/zenodo.py` reúne el depósito en `build/zenodo/` y ya no en
   `dist/`, donde queda solo la versión; `upload --resume` termina un
   borrador cuya subida se cortó y sube solo los archivos que faltan.
