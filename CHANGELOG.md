@@ -3,7 +3,7 @@
 All notable changes to py-record, a recorder of music for Android. The
 source is on [GitHub](https://github.com/nivaca/py-record).
 
-## Unreleased
+## 1.2 — 2027-01-01
 
 - The F-Droid repository is now at `https://nicolasvaughan.org/fdroid/repo`,
   on GitHub Pages; the old address on Codeberg is no longer updated. Its key

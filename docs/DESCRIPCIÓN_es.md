@@ -1,4 +1,4 @@
-# py-record 1.1: descripción
+# py-record 1.2: descripción
 
 ## Análisis
 

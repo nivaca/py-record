@@ -1,0 +1,3 @@
+• El repositorio de F-Droid está ahora en https://nicolasvaughan.org/fdroid/repo, en GitHub Pages; la dirección anterior, en Codeberg, ya no se actualiza. La clave es la misma, pero hay que volver a añadirlo en F-Droid.
+• tools/zenodo.py reúne el depósito en build/zenodo/ y ya no en dist/, donde queda solo la versión; upload --resume termina un borrador cuya subida se cortó y sube solo los archivos que faltan.
+• Los documentos de docs/ dan la dirección actual del repositorio de F-Droid.
