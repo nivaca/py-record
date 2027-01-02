@@ -11,6 +11,7 @@ source is on [GitHub](https://github.com/nivaca/py-record).
 - `tools/zenodo.py` collects the deposit in `build/zenodo/`, no longer in
   `dist/`, which keeps only the release; `upload --resume` finishes a
   draft whose upload was cut, and sends only the files that are missing.
+- The documents in `docs/` give the present address of the F-Droid repository.
 
 ## 1.1 — 2026-12-13
 

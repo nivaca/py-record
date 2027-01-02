@@ -12,6 +12,7 @@ está en [GitHub](https://github.com/nivaca/py-record).
 - `tools/zenodo.py` reúne el depósito en `build/zenodo/` y ya no en
   `dist/`, donde queda solo la versión; `upload --resume` termina un
   borrador cuya subida se cortó y sube solo los archivos que faltan.
+- Los documentos de `docs/` dan la dirección actual del repositorio de F-Droid.
 
 ## 1.1 — 2026-12-13
 
